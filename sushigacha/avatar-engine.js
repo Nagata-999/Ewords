@@ -365,8 +365,31 @@
 
 /* Integer-grid sprites: 48 x 64. Shared inventory and dedicated pixel components. */
 
+
+  function faceAccessories(a,side,back,pixel){
+    const it=item(a.accessory);if(!it)return '';const k=it.kind,c=it.color,lc=it.accent;
+    const rect=(x,y,w,h,fill)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`;
+    if(k==='faceMask'){
+      if(back)return rect(13,24,3,1,c)+rect(33,24,3,1,c);
+      const x=side?25:17,w=side?10:15;
+      return `<g stroke="none" data-face-accessory="${it.id}">`+rect(side?18:14,24,side?8:21,1,c)+(pixel?rect(x,23,w,5,c)+rect(x+2,28,w-4,1,c):`<path d="M${x} 23Q${x+w/2} 21 ${x+w} 23V27Q${x+w/2} 31 ${x} 27Z" fill="${c}"/>`)+rect(x+2,25,w-4,1,k==='faceMask'&&c==='#3b4048'?'#666e79':'#d3dce0')+'</g>';
+    }
+    if(!['sunSquare','sunRound','sunSport','glassSquare','glassRound','glassCat'].includes(k))return '';
+    if(back)return rect(12,19,4,1,c)+rect(33,19,4,1,c);
+    const sung=k.startsWith('sun'),round=k.endsWith('Round'),cat=k==='glassCat',xs=side?[29]:[16,26];let art='';
+    for(const x of xs){
+      const width=side?6:7;
+      if(round&&!pixel)art+=`<ellipse cx="${x+width/2}" cy="20" rx="${width/2}" ry="3.7" fill="${sung?lc:'#ffffff'}" fill-opacity="${sung?1:.18}" stroke="${c}" stroke-width="1"/>`;
+      else {art+=rect(x,17,width,6,c)+(sung?rect(x+1,18,width-2,4,lc):rect(x+1,18,width-2,4,'#ffffff').replace('fill="#ffffff"','fill="#ffffff" fill-opacity=".18"'));if(round&&pixel)art+=rect(x,17,1,1,'none');if(cat)art+=`<path d="M${x} 19L${x-2} 16L${x+3} 18Z" fill="${c}"/>`;}
+      if(sung)art+=rect(x+2,18,1,2,'#a4ccdc');
+    }
+    art+=side?rect(20,18,10,1,c):rect(23,19,3,1,c)+rect(13,18,3,1,c)+rect(33,18,3,1,c);
+    if(k==='sunSport')art+=rect(side?27:15,16,side?10:19,2,c);
+    return `<g data-face-accessory="${it.id}" stroke="none">${art}</g>`;
+  }
+
   function storyArt(a,side,back){
-    const r=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`,p=(d,c)=>`<path d="${d}" fill="${c}"/>`;let art='';const hk=item(a.hat)?.kind,hand=item(a.hand)?.kind;
+    const r=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`,p=(d,c)=>`<path d="${d}" fill="${c}"/>`;let art=faceAccessories(a,side,back,a.renderStyle==='pixel');const hk=item(a.hat)?.kind,hand=item(a.hand)?.kind;
     if(a.top==='fairy-alice-dress')art+=p('M17 42H31L35 51L30 53H18L13 51Z','#74b5d7')+p('M20 42H28L30 51H18Z','#fff4dd');
     if(item(a.back)?.kind==='wolfTail')art+=p(side?'M17 42L8 39L5 45L8 50L17 48Z':'M28 43L38 39L43 43L40 49L30 50Z','#707b86');
     if(hk==='wolfHood')art+=p(back?'M12 29V7L19 11L24 8L29 11L36 7V29L31 33H17Z':side?'M12 28V6L19 11H28L34 7V15L29 12H22L18 16V24L22 29L18 32Z':'M12 29V6L19 11H29L36 6V29L32 32L30 27L33 23V16L29 13H19L15 16V23L18 28L16 32Z','#707b86');
