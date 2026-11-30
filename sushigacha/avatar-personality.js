@@ -37,7 +37,7 @@
     const pool=lines[normalize(personality)][key]||lines[normalize(personality)].idle;
     return pool[((Math.floor(index)%pool.length)+pool.length)%pool.length];
   }
-  function read(){try{return normalize(JSON.parse(root.localStorage.getItem('sushitan_login_bonus_v1')||'{}').avatarPersonality);}catch{return 'serious';}}
+  function read(){try{return normalize(merge(JSON.parse(root.localStorage.getItem('sushitan_login_bonus_v1')||'{}').avatarPersonality,JSON.parse(root.localStorage.getItem('sushitan_avatar_personality_local_v1')||'null')));}catch{return 'serious';}}
   function mount(host,{anchor=host,bubble=null,getPersonality=read,isHidden=()=>host.hidden,auto=true,contain=false}={}){
     if(!root)return null;
     if(!root.document.getElementById('avatarSpeechStyle')){

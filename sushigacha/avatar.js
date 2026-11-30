@@ -1,6 +1,17 @@
 'use strict';
 
 const ITEMS=[
+{"id":"acc-sun-square","name":"スクエアサングラス","kind":"sunSquare","color":"#263747","accent":"#263747","slot":"accessory","rarity":"R"},
+{"id":"acc-sun-round","name":"ラウンドサングラス","kind":"sunRound","color":"#b28b45","accent":"#3b304b","slot":"accessory","rarity":"R"},
+{"id":"acc-sun-sport","name":"スポーツサングラス","kind":"sunSport","color":"#f4774b","accent":"#276f8d","slot":"accessory","rarity":"R"},
+{"id":"acc-glasses-black","name":"黒ぶち眼鏡","kind":"glassSquare","color":"#343843","accent":"#eff8ff","slot":"accessory","rarity":"R"},
+{"id":"acc-glasses-round","name":"金ぶち丸眼鏡","kind":"glassRound","color":"#b28b45","accent":"#eff8ff","slot":"accessory","rarity":"R"},
+{"id":"acc-glasses-red","name":"赤ぶち眼鏡","kind":"glassCat","color":"#b64a57","accent":"#eff8ff","slot":"accessory","rarity":"R"},
+{"id":"acc-mask-white","name":"白のマスク","kind":"faceMask","color":"#f5f2e9","accent":"#78858b","slot":"accessory","rarity":"N"},
+{"id":"acc-mask-black","name":"黒のマスク","kind":"faceMask","color":"#3b4048","accent":"#78858b","slot":"accessory","rarity":"N"},
+{"id":"acc-mask-pink","name":"ピンクのマスク","kind":"faceMask","color":"#eaa9bd","accent":"#78858b","slot":"accessory","rarity":"N"},
+{"id":"acc-mask-blue","name":"水色のマスク","kind":"faceMask","color":"#9ecce4","accent":"#78858b","slot":"accessory","rarity":"N"},
+{"id":"acc-mask-mint","name":"ミントのマスク","kind":"faceMask","color":"#a5d6bc","accent":"#78858b","slot":"accessory","rarity":"N"},
 {id:'kumo-suit',name:'くもマンのボディスーツ',rarity:'R',slot:'top',kind:'kumoSuit',color:'#d94445',accent:'#285aa5'},
 {id:'kumo-mask',name:'くもマンの覆面',rarity:'SR',slot:'hat',kind:'kumoMask'},
 {id:'kumo-bottom',name:'くもマンのボトム',rarity:'R',slot:'bottom',kind:'basicBottom',color:'#285aa5'},
