@@ -89,7 +89,7 @@ function mergeLedger(a0:unknown,b0:unknown,claimIds:string[]=[]){
   const clientWins=clientRev>serverRev||(clientRev===serverRev&&clientRev>0&&clientAt>serverAt);
   const avatarSource=clientWins?bg:ag;
   out.gacha={...ag,...bg,avatar:avatarSource.avatar,avatarRevision:Math.max(serverRev,clientRev),avatarUpdatedAt:clientWins?clientAt:serverAt,owned:uniq([...(Array.isArray(ag.owned)?ag.owned:[]),...(Array.isArray(bg.owned)?bg.owned:[])])};
-  const personalityValid=(v:any)=>["serious","casual"].includes(v?.kind)&&Number.isSafeInteger(v.updatedAt)&&v.updatedAt>=0;
+  const personalityValid=(v:any)=>["serious","casual","slang"].includes(v?.kind)&&Number.isSafeInteger(v.updatedAt)&&v.updatedAt>=0;
   const pa=obj(a.avatarPersonality),pb=obj(b.avatarPersonality);
   out.avatarPersonality=personalityValid(pb)&&(!personalityValid(pa)||(pb.updatedAt>pa.updatedAt||(pb.updatedAt===pa.updatedAt&&pb.kind>pa.kind)))?pb:personalityValid(pa)?pa:{kind:"serious",updatedAt:0};
   const ad=obj(a.dailyQuests),bd=obj(b.dailyQuests);
