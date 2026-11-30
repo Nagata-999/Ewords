@@ -131,3 +131,19 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Game menu: open rows and rules instead of floating cards. */
+.games-section .eyebrow, .games-section .section-note { display: none; }
+.games-section .grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 36px; }
+.games-section .game-item { border: 0; border-top: 1px solid #aebdb5; border-radius: 0; background: transparent; overflow: visible; }
+.games-section .game-item .card { min-height: 108px; padding: 22px 8px; background: transparent; border-radius: 0; box-shadow: none; }
+.games-section .game-item .card:hover { background: #e9efeb; }
+.games-section .game-item .card small { margin-top: 8px; }
+.games-section .game-item .game-info-toggle { width: auto; justify-self: start; min-height: 44px; padding: 8px; border: 0; background: transparent; text-align: left; }
+.games-section .game-item .game-info-toggle:hover { text-decoration: underline; }
+.games-section .game-info { margin: 0 0 18px; padding: 16px; border-left: 2px solid var(--teal); background: #edf2ee; }
+@media(max-width:600px) {
+ .games-section .grid { grid-template-columns: 1fr; gap: 0; }
+ .games-section .game-item .card { min-height: 88px; padding: 18px 8px 10px; font-size: 21px; }
+ .games-section .game-item .card small { font-size: 12px; }
+}
