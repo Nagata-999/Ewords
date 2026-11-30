@@ -1,6 +1,9 @@
 'use strict';
 
 const ITEMS=[
+{id:'kumo-suit',name:'くもマンのボディスーツ',rarity:'R',slot:'top',kind:'kumoSuit',color:'#d94445',accent:'#285aa5'},
+{id:'kumo-mask',name:'くもマンの覆面',rarity:'SR',slot:'hat',kind:'kumoMask'},
+{id:'kumo-bottom',name:'くもマンのボトム',rarity:'R',slot:'bottom',kind:'basicBottom',color:'#285aa5'},
   {id:'eyes-odd-red-green',name:'オッドアイ（赤と緑）',rarity:'SR',slot:'eyeStyle',kind:'oddRedGreen'},
   {id:'eyes-scarlet',name:'緋色の眼',rarity:'SR',slot:'eyeStyle',kind:'scarletEyes'},
   {id:'eyes-odd',name:'オッドアイ（青と金）',rarity:'SR',slot:'eyeStyle',kind:'oddEyes'},
