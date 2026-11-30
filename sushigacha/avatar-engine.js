@@ -380,7 +380,7 @@
     for(const x of xs){
       const width=side?6:7;
       if(round&&!pixel)art+=`<ellipse cx="${x+width/2}" cy="20" rx="${width/2}" ry="3.7" fill="${sung?lc:'#ffffff'}" fill-opacity="${sung?1:.18}" stroke="${c}" stroke-width="1"/>`;
-      else {art+=rect(x,17,width,6,c)+(sung?rect(x+1,18,width-2,4,lc):rect(x+1,18,width-2,4,'#ffffff').replace('fill="#ffffff"','fill="#ffffff" fill-opacity=".18"'));if(round&&pixel)art+=rect(x,17,1,1,'none');if(cat)art+=`<path d="M${x} 19L${x-2} 16L${x+3} 18Z" fill="${c}"/>`;}
+      else {art+=rect(x,17,width,1,c)+rect(x,22,width,1,c)+rect(x,18,1,4,c)+rect(x+width-1,18,1,4,c)+(sung?rect(x+1,18,width-2,4,lc):rect(x+1,18,width-2,4,'#ffffff').replace('fill="#ffffff"','fill="#ffffff" fill-opacity=".18"'));if(round&&pixel)art+=rect(x,17,1,1,'none');if(cat)art+=`<path d="M${x} 19L${x-2} 16L${x+3} 18Z" fill="${c}"/>`;}
       if(sung)art+=rect(x+2,18,1,2,'#a4ccdc');
     }
     art+=side?rect(20,18,10,1,c):rect(23,19,3,1,c)+rect(13,18,3,1,c)+rect(33,18,3,1,c);
