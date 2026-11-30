@@ -8,6 +8,7 @@
 })(typeof window==='undefined'?null:window,function(root){
   const line=(en,ja)=>({en,ja});
   const lines={
+    slang:{"morning":[{"en":"Rise and grind!","ja":"朝から気合い入れてこ！"},{"en":"Let's get this bread!","ja":"今日も成果出してこ！"}],"day":[{"en":"Yo, what's good?","ja":"よっ、調子どう？"},{"en":"Big mood.","ja":"それな。"}],"night":[{"en":"Night-owl vibes.","ja":"夜型のノリだね。"},{"en":"Low-key grinding.","ja":"こっそりコツコツやってる。"}],"late":[{"en":"Touch grass, then catch some Z’s.","ja":"ちょっと現実に戻って、ひと眠りしよ。"}],"idle":[{"en":"No cap.","ja":"マジで。"},{"en":"I'm locked in.","ja":"ガチで集中してる。"},{"en":"Bet.","ja":"了解、任せて。"},{"en":"Let's cook!","ja":"本気出してこ！"},{"en":"We got this, fam.","ja":"いけるって、仲間！"},{"en":"That hits different.","ja":"それ、ひと味違うね。"}],"correct":[{"en":"You ate!","ja":"キマったね！"},{"en":"Big W!","ja":"大勝利！"},{"en":"Straight fire!","ja":"マジ最高！"}],"wrong":[{"en":"No biggie. Run it back.","ja":"気にすんな。もう一回いこ。"},{"en":"Shake off that L.","ja":"そのミス、切り替えてこ。"}],"combo":[{"en":"You're goated!","ja":"最強じゃん！"},{"en":"W after W!","ja":"勝ちまくり！"}]},
     serious:{
       morning:[line('Good morning. Let’s learn something new.','おはようございます。今日も一つずつ学びましょう。'),line('A little practice is a good start.','少しの練習で、一日を始めましょう。')],
       day:[line('Welcome back. Take your time.','おかえりなさい。自分のペースで進めましょう。'),line('I’m here to support you.','今日の学習も応援しています。')],
@@ -29,8 +30,8 @@
       combo:[line('You’re on fire!','ノってるね！すごいじゃん！')]
     }
   };
-  function normalize(value){return value?.kind==='casual'||value==='casual'?'casual':'serious';}
-  function merge(a,b){const valid=v=>v&&['serious','casual'].includes(v.kind)&&Number.isSafeInteger(v.updatedAt)&&v.updatedAt>=0;return valid(b)&&(!valid(a)||(b.updatedAt>a.updatedAt||(b.updatedAt===a.updatedAt&&b.kind>a.kind)))?b:valid(a)?a:{kind:'serious',updatedAt:0};}
+  function normalize(value){const kind=typeof value==='string'?value:value?.kind;return ['serious','casual','slang'].includes(kind)?kind:'serious';}
+  function merge(a,b){const valid=v=>v&&['serious','casual','slang'].includes(v.kind)&&Number.isSafeInteger(v.updatedAt)&&v.updatedAt>=0;return valid(b)&&(!valid(a)||(b.updatedAt>a.updatedAt||(b.updatedAt===a.updatedAt&&b.kind>a.kind)))?b:valid(a)?a:{kind:'serious',updatedAt:0};}
   function choose(personality,event='greeting',hour=12,index=0){
     const key=event==='greeting'?hour<5?'late':hour<11?'morning':hour<18?'day':'night':event;
     const pool=lines[normalize(personality)][key]||lines[normalize(personality)].idle;
