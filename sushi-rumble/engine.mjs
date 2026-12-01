@@ -1,5 +1,7 @@
 export const W = 960, H = 540, STEP = 0.05;
-const SPEED = 211, GAP = 850, COUNTDOWN_TICKS = 5 / STEP;
+const SPEED = 211, GAP = 1080, COUNTDOWN_TICKS = 5 / STEP;
+const REVEAL_MIN_TICKS = 36, REVEAL_MAX_TICKS = 80;
+const OBJECT_KINDS = ['crate','rock','ball','barrel','bucket','chair'];
 const clamp = (n,a,b) => Math.max(a, Math.min(b,n));
 const shuffle = rows => {
   const result = [...rows];
@@ -22,12 +24,15 @@ export function questions(words,count=6){
 export function createGame(roster,deck,settings={}){
   if(!roster.length || !deck.length)throw new Error('Players and questions required');
   const game={players:roster.map((p,i)=>({...p,x:W*(i+1)/(roster.length+1),y:100,alive:true,score:0,dx:0,dy:1,kx:0,ky:0,seq:0,stun:0,shield:0,cooldown:0})),
-    deck,index:0,camera:0,tick:-COUNTDOWN_TICKS,gate:480,objects:[],arrivals:[],out:[],settings,over:false,winner:null};
+    deck,index:0,camera:0,tick:-COUNTDOWN_TICKS,revealAt:-COUNTDOWN_TICKS,gate:480,objects:[],arrivals:[],out:[],settings,over:false,winner:null};
   addObjects(game);
   return game;
 }
 function addObjects(g){
-  for(let i=0;i<6;i++)g.objects.push({id:g.index*6+i,x:80+i*155,y:g.gate-240+(i%2)*95,z:0,vx:0,vy:0,vz:0,owner:null,thrower:null});
+  for(const [i,kind] of shuffle(OBJECT_KINDS).entries()){
+    const y=g.gate-(g.index===0?240:690)+(i%2)*95;
+    g.objects.push({id:g.index*6+i,kind,x:80+i*155,y,z:0,vx:0,vy:0,vz:0,owner:null,thrower:null});
+  }
 }
 function drop(g,p){
   const o=g.objects.find(o=>o.owner===p.id);
@@ -65,6 +70,8 @@ export function step(g){
   if(g.over)return;
   const running=++g.tick>=0;
   if(running)g.camera+=(g.settings.speed??72)*STEP+g.index*(g.settings.accel??3)*STEP;
+  if(g.tick<g.revealAt&&g.camera+H>=g.gate-110)g.revealAt=g.tick;
+  const revealed=g.tick>=g.revealAt;
   const q=g.deck[g.index];
   const crossing=[];
   for(const p of g.players){
@@ -118,7 +125,7 @@ export function step(g){
       continue;
     }
     if(p.y<g.camera+12){eliminate(g,p,'danger');continue;}
-    if(before<g.gate&&p.y>=g.gate&&p.answered!==g.index){
+    if(revealed&&before<g.gate&&p.y>=g.gate&&p.answered!==g.index){
       const t=(g.gate-before)/(p.y-before);
       crossing.push({p,t,x:oldX+(p.x-oldX)*t});
     }
@@ -165,7 +172,9 @@ export function step(g){
     alive=g.arrivals.map(id=>g.players.find(p=>p.id===id)).filter(p=>p.alive);
     if(alive.length>1)eliminate(g,alive.pop(),'last');
     if((solo?alive.length>0:alive.length>1)&&g.index+1<g.deck.length){
-      g.index++;g.gate+=GAP;g.arrivals=[];addObjects(g);return;
+      g.index++;g.gate+=GAP;g.arrivals=[];
+      g.revealAt=g.tick+REVEAL_MIN_TICKS+Math.floor(Math.random()*(REVEAL_MAX_TICKS-REVEAL_MIN_TICKS+1));
+      addObjects(g);return;
     }
     if(alive.length)g.winner=alive[0].id;
     g.over=true;
@@ -176,8 +185,9 @@ export function step(g){
   }
 }
 export function snapshot(g){
-  const {word,options}=g.deck[g.index];
-  return {tick:g.tick,camera:g.camera,gate:g.gate,index:g.index,word,options,over:g.over,winner:g.winner,out:g.out,
-    objects:g.objects.map(({id,x,y,z,owner})=>({id,x,y,z,owner})),
+  const revealed=g.tick>=g.revealAt;
+  const {word,options}=revealed?g.deck[g.index]:{word:null,options:[]};
+  return {tick:g.tick,camera:g.camera,gate:revealed?g.gate:null,index:g.index,word,options,over:g.over,winner:g.winner,out:g.out,
+    objects:g.objects.map(({id,kind,x,y,z,owner,vx,vy})=>({id,kind,x,y,z,owner,airborne:z>0&&!owner&&Math.hypot(vx,vy)>1})),
     players:g.players.map(({input,inputTick,missed,...p})=>p)};
 }
