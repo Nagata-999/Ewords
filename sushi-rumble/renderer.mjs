@@ -5,11 +5,12 @@ export {resetExits,exitReasons} from './elimination-effects.mjs';
 
 const palette=['#e58855','#b78252','#e4d6bd','#ee953f','#a26b48','#eee3ca','#76ad48','#609ab2','#d3a85e','#ae745b','#8d8172','#ebbb48'];
 let endState,endAt;
-export function draw(canvas,s,id,now){
+export function draw(canvas,s,id,now,bubbles){
   if(s.over&&endState!==s){endState=s;endAt=now;}
   const endElapsed=s.over?(now-endAt)/1000:0;
   const c=canvas.getContext('2d');
   const Y=y=>540-y+s.camera;
+  const speech=[];
   const rect=(color,x,y,w,h)=>{c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h);};
   rect('#78a45d',0,0,960,540);
   rect('#c5a373',36,0,888,540);
@@ -61,6 +62,9 @@ export function draw(canvas,s,id,now){
     const name=(p.id===id?'▼ ':'')+p.name;
     const nameY=y-(avatar?51:38)-actorLift;
     c.strokeText(name,x,nameY);c.fillStyle='#fff9d9';c.fillText(name,x,nameY);
+    const bubble=bubbles?.get(p.id);
+    if(p.alive&&bubble?.until>now)speech.push({x,y:nameY-28,text:bubble.text});
+    else if(bubble&&bubble.until<=now)bubbles.delete(p.id);
   }
   for(const o of s.objects){
     const owner=o.owner===id?s.players.find(p=>p.id===id):null;
@@ -74,6 +78,16 @@ export function draw(canvas,s,id,now){
   }
   rect('#ad413b',0,527,960,13);
   c.fillStyle='#fff2ca';c.font='bold 11px monospace';c.textAlign='center';c.fillText('DANGER',480,538);
+  for(const {x,y,text} of speech){
+    c.font='bold 16px system-ui';c.textAlign='center';
+    const width=Math.min(520,c.measureText(text).width+20);
+    const left=Math.max(4,Math.min(956-width,x-width/2));
+    const top=Math.max(4,Math.min(495,y));
+    rect('#263b35',left-2,top-2,width+4,26);
+    rect('#fff5d0',left,top,width,22);
+    c.fillStyle='#263b35';
+    c.fillText(text,left+width/2,top+16,width-16);
+  }
   drawExits(c,s,id,now);
   if(s.tick*STEP<0.65){
     const countdown=s.tick<0?String(Math.ceil(-s.tick*STEP)):'GO!';
