@@ -178,4 +178,6 @@ export function step(g){
 export function snapshot(g){
   const {word,options}=g.deck[g.index];
   return {tick:g.tick,camera:g.camera,gate:g.gate,index:g.index,word,options,over:g.over,winner:g.winner,out:g.out,
-    objects:g.objects.map(({id,x,y,z,owner})=>({id,
+    objects:g.objects.map(({id,x,y,z,owner})=>({id,x,y,z,owner})),
+    players:g.players.map(({input,inputTick,missed,...p})=>p)};
+}
