@@ -54,6 +54,7 @@ function reset(){
   if(ws){ws.onclose=null;ws.close();}
   game=null;state=null;ws=null;keys.clear();stick=null;attack=false;action=false;
   $('lobby').hidden=false;$('play').hidden=true;$('start').hidden=true;
+  $('room-ticket').hidden=true;
   $('status').textContent='';$('result').textContent='';
 }
 $('back').onclick=reset;
@@ -87,17 +88,26 @@ $('solo').onclick=()=>{
     if(game.over)clearInterval(timer);
   },STEP*1000);
 };
+function setJoinFields(open){
+  $('join-fields').hidden=!open;
+  $('join-toggle').setAttribute('aria-expanded',String(open));
+  if(open)$('code').focus();
+}
+$('join-toggle').onclick=()=>setJoinFields($('join-fields').hidden);
+$('create-room').onclick=()=>{if($('name').reportValidity())connectRoom(true);};
 $('room').onsubmit=e=>{
-  e.preventDefault();reset();
-  host=e.submitter.value==='create';
+  e.preventDefault();
+  if($('join-fields').hidden)setJoinFields(true);
+  else connectRoom(false);
+};
+function connectRoom(create){
   const entered=$('code').value.normalize('NFKC').trim();
-  if(!host&&!/^[0-9]{4}$/.test(entered)){
+  if(!create&&!/^[0-9]{4}$/.test(entered)){
     $('status').textContent='4桁のルームコードを入力してください';return;
   }
-  const url=new URL($('endpoint').value);
-  if(url.protocol!=='https:'&&!(url.protocol==='http:'&&['localhost','127.0.0.1'].includes(url.hostname))){
-    $('status').textContent='HTTPS の Worker URL を入力してください';return;
-  }
+  reset();
+  host=create;
+  const url=new URL('/api/rumble/room/',location.origin);
   url.protocol=url.protocol==='https:'?'wss:':'ws:';
   const join={type:'join',create:host,name:$('name').value,spectate:$('spectate').checked};
   $('status').textContent='接続中…';
@@ -109,13 +119,13 @@ $('room').onsubmit=e=>{
       while(tried.has(code));
       tried.add(code);
     }
-    url.pathname='/room/'+code;url.search='';url.hash='';
+    url.pathname='/api/rumble/room/'+code;
     const socket=new WebSocket(url);ws=socket;
-    let rejected=false;
+    let rejected=false,joined=false;
     socket.onopen=()=>socket.send(JSON.stringify(join));
     socket.onclose=()=>{
       if(ws!==socket)return;
-      if(!rejected)$('status').textContent='接続が切れました';
+      if(!rejected)$('status').textContent=joined?'接続が切れました':'対戦サーバーに接続できませんでした';
       clearInterval(timer);$('start').hidden=true;
     };
     socket.onmessage=e=>{
@@ -128,9 +138,13 @@ $('room').onsubmit=e=>{
         return;
       }
       if(m.type==='error'){rejected=true;$('status').textContent=m.message;}
-      if(m.type==='joined'){id=m.id;$('code').value=code;}
+      if(m.type==='joined'){
+        joined=true;id=m.id;
+        $('room-number').textContent=code;$('room-ticket').hidden=false;
+        setJoinFields(false);
+      }
       if(m.type==='lobby'){
-        $('status').textContent='ルーム '+code+' · '+m.players.join('、');
+        $('status').textContent=m.players.join('、')||'参加者を待っています';
         $('start').hidden=m.host!==id;
         $('start').disabled=m.players.length<2;
       }
@@ -144,7 +158,7 @@ $('room').onsubmit=e=>{
   }
   connect();
   timer=setInterval(()=>{if(state&&!state.over&&ws?.readyState===WebSocket.OPEN)ws.send(JSON.stringify(controls()));},STEP*1000);
-};
+}
 $('start').onclick=()=>{
   if(game){
     if(startWaitingGame(game))$('start').hidden=true;
