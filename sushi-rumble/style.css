@@ -3,3 +3,8 @@
 #word{position:relative;z-index:2;display:inline-block;max-width:100%;padding:.14em .52em;color:#fff5d0;background:#233e36;border:2px solid #ffd267;border-radius:9px;box-shadow:0 3px 0 #132925;line-height:1.15;overflow-wrap:anywhere;pointer-events:none}
 #choices span{border:1px solid #719083;background:#234a41;color:#fff8e3;font-weight:650}
 
+
+#speech{margin:8px 0 12px}
+#speech[hidden]{display:none}
+#speech-text{flex:1;min-width:120px;max-width:420px}
+
