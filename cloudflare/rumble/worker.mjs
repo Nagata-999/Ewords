@@ -3,7 +3,7 @@ import {speechText} from '../../sushi-rumble/speech.mjs';
 
 export default {
   fetch(request,env){
-    const match=new URL(request.url).pathname.match(/^\/room\/([A-F0-9]{6})$/);
+    const match=new URL(request.url).pathname.match(/^\/room\/([0-9]{4})$/);
     if(!match)return new Response('Room not found',{status:404});
     if(request.headers.get('Upgrade')?.toLowerCase()!=='websocket')return new Response('WebSocket required',{status:426});
     return env.ROOM.get(env.ROOM.idFromName(match[1])).fetch(request);
@@ -53,6 +53,11 @@ export class RumbleRoom {
       if(m.type!=='join')return;
       const active=[...this.clients.values()].filter(r=>r.ready&&!r.spectate);
       const spectate=m.spectate===true;
+      if(m.create===true&&this.host){
+        this.send(socket,{type:'error',code:'code_in_use',message:'使用中のルームコードです'});
+        socket.close(1008,'Code in use');
+        return;
+      }
       if((m.create===true)!==!this.host||(!spectate&&(active.length>=20||this.game||this.loading))){
         this.send(socket,{type:'error',message:'参加できるルームがありません'});socket.close(1008,'Unavailable');return;
       }
