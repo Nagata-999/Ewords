@@ -36,7 +36,7 @@ test('practice rivals submit game inputs',()=>{
   assert.ok(g.players.slice(1).every(p=>p.seq===1));
 });
 test('a throw retains the crate through windup and releases it on the third pose frame',()=>{
-  const g=start(),p=g.players[0],crate=g.objects[0];
+  const g=start(),p=g.players[0],crate=g.objects.find(o=>o.kind==='crate');
   p.x=crate.x;p.y=crate.y;
   input(g,p.id,{seq:1,x:1,action:true});step(g);
   assert.equal(crate.owner,p.id);
@@ -49,6 +49,26 @@ test('a throw retains the crate through windup and releases it on the third pose
   assert.equal(crate.owner,null);
   assert.equal(crate.thrower,p.id);
   assert.ok(crate.z>0);
+});
+test('the next word and gate remain hidden until the shared reveal tick',()=>{
+  const g=createGame([{id:'a'},{id:'b'},{id:'c'}],[...deck,{...deck[0],word:'next'}]);
+  g.tick=0;
+  const firstGate=g.gate;
+  for(const [i,p] of g.players.entries())cross(g,p,80+i*30,g.gate-1-i);
+  step(g);
+  assert.equal(g.index,1);
+  assert.equal(g.gate-firstGate,1080);
+  assert.ok(g.revealAt-g.tick>=36&&g.revealAt-g.tick<=80);
+  assert.equal(snapshot(g).word,null);
+  assert.equal(snapshot(g).gate,null);
+  assert.deepEqual(snapshot(g).options,[]);
+  while(g.tick<g.revealAt)step(g);
+  assert.equal(snapshot(g).word,'next');
+  assert.equal(snapshot(g).gate,g.gate);
+});
+test('each section starts with six different throwable objects',()=>{
+  const state=snapshot(start());
+  assert.deepEqual(state.objects.map(o=>o.kind).sort(),['ball','barrel','bucket','chair','crate','rock']);
 });
 test('all incorrect ends without a winner and snapshots omit answers',()=>{
   const g=start();
