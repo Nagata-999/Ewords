@@ -1,5 +1,5 @@
 export const W = 960, H = 540, STEP = 0.05;
-const SPEED = 211, GAP = 610;
+const SPEED = 211, GAP = 850, COUNTDOWN_TICKS = 5 / STEP;
 const clamp = (n,a,b) => Math.max(a, Math.min(b,n));
 const shuffle = rows => {
   const result = [...rows];
@@ -22,7 +22,7 @@ export function questions(words,count=6){
 export function createGame(roster,deck,settings={}){
   if(!roster.length || !deck.length)throw new Error('Players and questions required');
   const game={players:roster.map((p,i)=>({...p,x:W*(i+1)/(roster.length+1),y:100,alive:true,score:0,dx:0,dy:1,kx:0,ky:0,seq:0,stun:0,shield:0,cooldown:0})),
-    deck,index:0,camera:0,tick:-60,gate:420,objects:[],arrivals:[],out:[],settings,over:false,winner:null};
+    deck,index:0,camera:0,tick:-COUNTDOWN_TICKS,gate:480,objects:[],arrivals:[],out:[],settings,over:false,winner:null};
   addObjects(game);
   return game;
 }
@@ -60,8 +60,9 @@ export function input(g,id,message){
   p.inputTick=g.tick;
 }
 export function step(g){
-  if(g.over || ++g.tick<0)return;
-  g.camera+=(g.settings.speed??72)*STEP+g.index*(g.settings.accel??3)*STEP;
+  if(g.over)return;
+  const running=++g.tick>=0;
+  if(running)g.camera+=(g.settings.speed??72)*STEP+g.index*(g.settings.accel??3)*STEP;
   const q=g.deck[g.index];
   const crossing=[];
   for(const p of g.players){
@@ -103,6 +104,10 @@ export function step(g){
     p.x=clamp(p.x+p.kx*STEP,18,W-18);
     p.y=Math.min(g.camera+H-20,p.y+p.ky*STEP);
     p.kx*=0.81;p.ky*=0.81;
+    if(!running){
+      p.y=clamp(p.y,18,g.gate-18);
+      continue;
+    }
     if(p.y<g.camera+12){eliminate(g,p,'danger');continue;}
     if(before<g.gate&&p.y>=g.gate&&p.answered!==g.index){
       const t=(g.gate-before)/(p.y-before);
@@ -143,6 +148,7 @@ export function step(g){
     }
   }
   g.objects=g.objects.filter(o=>o.owner||o.y>=g.camera-60);
+  if(!running)return;
   let alive=g.players.filter(p=>p.alive);
   const solo=g.players.length===1;
   if(alive.length&&(alive.every(p=>p.answered===g.index)||g.camera>=g.gate-18)){
