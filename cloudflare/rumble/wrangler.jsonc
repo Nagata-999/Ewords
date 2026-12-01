@@ -1,0 +1,11 @@
+{
+  "name": "sushi-rumble",
+  "main": "worker.mjs",
+  "compatibility_date": "2025-04-01",
+  "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "RumbleRoom" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RumbleRoom"] }],
+  "vars": {
+    "ALLOWED_ORIGINS": "https://sushitan.net,http://localhost:8000",
+    "WORD_REGISTRY_URL": "https://sushitan.net/shared/word-registry.js"
+  }
+}
