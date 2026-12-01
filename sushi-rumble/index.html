@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SUSHI RUMBLE | すし単</title><link rel="stylesheet" href="./style.css"></head>
+<body><main><header><a href="/">← すし単</a><h1>SUSHI RUMBLE</h1><span id="status" role="status"></span></header>
+<section id="lobby"><h2>すし乱闘</h2><p>英単語の意味を選んで、正解のゲートへ走ろう。</p><button id="solo">1人で練習</button>
+<form id="room"><label>名前 <input id="name" maxlength="16" required value="プレイヤー"></label><label>Worker URL <input id="endpoint" type="url" placeholder="https://…" required></label><label>ルームコード <input id="code" maxlength="6" pattern="[A-Fa-f0-9]{6}"></label><label><input type="checkbox" id="spectate"> 観戦</label><button name="mode" value="create">ルーム作成</button><button name="mode" value="join">参加</button></form>
+<button id="start" hidden>対戦開始</button></section>
+<section id="play" hidden><div id="hud"><strong id="word"></strong><span id="stats"></span></div><div id="choices"></div><canvas width="960" height="540" aria-label="対戦ステージ"></canvas><div id="touch"><div id="stick" aria-label="移動"><span>✥</span></div><div><button id="attack">パンチ</button><button id="action">拾う / 投げる</button></div></div><p>移動 WASD / 矢印キー　パンチ Z　拾う・投げる X</p><div id="result" role="status"></div><button id="back">ロビーに戻る</button></section></main>
+<script src="/shared/word-registry.js"></script><script type="module" src="./main.mjs"></script></body></html>
