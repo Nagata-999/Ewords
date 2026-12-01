@@ -1,5 +1,5 @@
 import {STEP} from './engine.mjs';
-import {localAvatarFrame} from './local-avatar.mjs';
+import {hasLocalAvatar,localAvatarFrame} from './local-avatar.mjs';
 
 const palette=['#e58855','#b78252','#e4d6bd','#ee953f','#a26b48','#eee3ca','#76ad48','#609ab2','#d3a85e','#ae745b','#8d8172','#ebbb48'];
 let endState,endAt;
@@ -34,8 +34,10 @@ export function draw(canvas,s,id,now){
     rect('#725c42',x-15,y+1,30,5);
     if(avatar){
       c.imageSmoothingEnabled=false;
-      c.drawImage(avatar,Math.round(x-19),Math.round(y-49-actorLift),38,49);
-    }else{
+      const height=49,width=height*avatar.naturalWidth/avatar.naturalHeight;
+      const foot=avatar.naturalWidth===48?57/64:190/204;
+      c.drawImage(avatar,Math.round(x-width/2),Math.round(y-height*foot-actorLift),width,height);
+    }else if(p.id!==id||!hasLocalAvatar()){
     rect('#293334',x-11,y-7-lift+stride,8,9);
     rect('#293334',x+3,y-7-lift-stride,8,9);
     rect('#324244',x-15,y-29-lift,30,22);
