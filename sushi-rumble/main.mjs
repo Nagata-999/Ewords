@@ -1,4 +1,4 @@
-import {createGame,questions,input,startWaitingGame,step,snapshot,STEP} from './engine.mjs';
+import {createGame,questions,input,startWaitingGame,step,snapshot,STEP,W,H} from './engine.mjs';
 import {draw,resetExits,exitReasons} from './renderer.mjs';
 import {createPracticeRivals} from './rivals.mjs';
 import {refreshLocalAvatar} from './local-avatar.mjs';
@@ -29,11 +29,17 @@ addEventListener('blur',()=>{keys.clear();stick=null;attack=false;action=false;}
 const pad=$('stick');
 function move(e){
   const r=pad.getBoundingClientRect();
-  stick={pointer:e.pointerId,x:Math.max(-1,Math.min(1,(e.clientX-r.left-r.width/2)/25)),y:Math.max(-1,Math.min(1,(r.top+r.height/2-e.clientY)/25))};
+  const radius=r.width*0.36;
+  stick={pointer:e.pointerId,x:Math.max(-1,Math.min(1,(e.clientX-r.left-r.width/2)/radius)),y:Math.max(-1,Math.min(1,(r.top+r.height/2-e.clientY)/radius))};
+  pad.style.setProperty('--stick-x',stick.x*radius+'px');
+  pad.style.setProperty('--stick-y',-stick.y*radius+'px');
 }
 pad.onpointerdown=e=>{if(stick)return;pad.setPointerCapture(e.pointerId);move(e);};
 pad.onpointermove=e=>{if(stick?.pointer===e.pointerId)move(e);};
-pad.onlostpointercapture=e=>{if(stick?.pointer===e.pointerId)stick=null;};
+pad.onlostpointercapture=e=>{
+  if(stick?.pointer===e.pointerId)stick=null;
+  pad.style.removeProperty('--stick-x');pad.style.removeProperty('--stick-y');
+};
 $('attack').onpointerdown=()=>{attack=true;};
 $('action').onpointerdown=()=>{action=true;};
 function controls(){
@@ -45,6 +51,7 @@ function controls(){
 function show(){
   if($('play').hidden)refreshLocalAvatar();
   $('lobby').hidden=true;$('play').hidden=false;
+  document.body.classList.add('playing');
 }
 function reset(){
   setBgmActive(false);
@@ -57,6 +64,7 @@ function reset(){
   if(ws){ws.onclose=null;ws.close();}
   game=null;state=null;ws=null;keys.clear();stick=null;attack=false;action=false;
   $('lobby').hidden=false;$('play').hidden=true;$('start').hidden=true;
+  document.body.classList.remove('playing');
   $('room-ticket').hidden=true;
   $('status').textContent='';$('result').textContent='';
 }
@@ -178,6 +186,14 @@ $('start').onclick=()=>{
 };
 let label='',questionKey=null,questionMotion;
 const canvas=document.querySelector('canvas');
+const portrait=matchMedia('(max-width:600px) and (orientation:portrait)');
+function resizeStage(){
+  if(!canvas.clientWidth)return;
+  const height=portrait.matches?Math.round(canvas.clientHeight*W/canvas.clientWidth):H;
+  if(canvas.height!==height)canvas.height=height;
+}
+new ResizeObserver(resizeStage).observe(canvas);
+portrait.addEventListener('change',resizeStage);
 function introduceQuestion(state){
   const key=state.waiting+':'+(state.countdown>0)+':'+state.index+':'+state.word;
   if(questionKey===key)return;
@@ -204,8 +220,14 @@ function frame(now){
   $('stats').textContent=state.waiting?'参加 '+state.players.length+' 人'+(p?'':'　観戦')
     :'第 '+(state.index+1)+' 問　生存 '+state.players.filter(p=>p.alive).length+' 人'+(p?'　正解 '+p.score:'　観戦');
   if(label!==JSON.stringify(state.options)){
-    label=JSON.stringify(state.options);$('choices').style.gridTemplateColumns='repeat('+Math.max(1,state.options.length)+',minmax(0,1fr))';
-    $('choices').replaceChildren(...state.options.map((meaning,i)=>Object.assign(document.createElement('span'),{textContent:String.fromCharCode(65+i)+' '+meaning})));
+    label=JSON.stringify(state.options);
+    $('choices').style.setProperty('--choice-count',String(Math.max(1,state.options.length)));
+    $('choices').replaceChildren(...state.options.map((meaning,i)=>{
+      const choice=document.createElement('div'),letter=document.createElement('b');
+      letter.textContent=String.fromCharCode(65+i);
+      choice.append(letter,document.createTextNode(meaning));
+      return choice;
+    }));
   }
   introduceQuestion(state);
   draw(canvas,state,id,now,bubbles);
