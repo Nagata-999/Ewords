@@ -3,9 +3,10 @@ import {input, W, H} from './engine.mjs';
 const names=['ミケ','ポチ','ラビ','コン','クマ','パン','ケロ','ペン','ハム','モン'];
 const between=(min,max)=>min+(max-min)*Math.random();
 
-export function createPracticeRivals(){
-  const bots=names.map((name,i)=>({
-    id:'rival-'+i,name,avatar:i+1,next:-Infinity,question:-1
+export function createPracticeRivals(count=10){
+  const bots=Array.from({length:count},(_,i)=>({
+    id:'rival-'+i,name:names[i%names.length]+(i>=names.length?' 2':''),
+    avatar:i+1,next:-Infinity,question:-1
   }));
   return {
     roster:bots.map(({id,name,avatar})=>({id,name,avatar})),
@@ -13,7 +14,7 @@ export function createPracticeRivals(){
       const question=game.deck[game.index];
       for(const bot of bots){
         const player=game.players.find(p=>p.id===bot.id);
-        if(!player.alive)continue;
+        if(!player?.alive)continue;
         const revealed=!game.waiting&&game.tick>=game.revealAt;
         if(revealed&&bot.question!==game.index){
           const width=W/question.options.length;
