@@ -35,6 +35,21 @@ test('practice rivals submit game inputs',()=>{
   rivals.update(g);
   assert.ok(g.players.slice(1).every(p=>p.seq===1));
 });
+test('a throw retains the crate through windup and releases it on the third pose frame',()=>{
+  const g=start(),p=g.players[0],crate=g.objects[0];
+  p.x=crate.x;p.y=crate.y;
+  input(g,p.id,{seq:1,x:1,action:true});step(g);
+  assert.equal(crate.owner,p.id);
+  input(g,p.id,{seq:2,x:1,action:true});step(g);
+  assert.equal(p.pose,'throw');
+  assert.equal(crate.owner,p.id);
+  step(g);
+  assert.equal(crate.owner,p.id);
+  step(g);
+  assert.equal(crate.owner,null);
+  assert.equal(crate.thrower,p.id);
+  assert.ok(crate.z>0);
+});
 test('all incorrect ends without a winner and snapshots omit answers',()=>{
   const g=start();
   cross(g,g.players[0],300);cross(g,g.players[1],400);step(g);
