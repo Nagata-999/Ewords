@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createGame,input,step,snapshot} from './engine.mjs';
+import {addWaitingPlayer,createGame,disconnect,input,startWaitingGame,step,snapshot} from './engine.mjs';
 import {createPracticeRivals} from './rivals.mjs';
 
 const deck=[{word:'run',options:['走る','歩く','座る','寝る'],answer:0}];
@@ -37,6 +37,30 @@ test('practice rivals submit game inputs',()=>{
   const g=createGame([{id:'human'},...rivals.roster],deck);
   rivals.update(g);
   assert.ok(g.players.slice(1).every(p=>p.seq===1));
+});
+test('waiting players can move indefinitely and keep their positions when the countdown starts',()=>{
+  const g=createGame([],[],{waiting:true});
+  addWaitingPlayer(g,{id:'first'});
+  addWaitingPlayer(g,{id:'second'});
+  const p=g.players[0],x=p.x;
+  input(g,p.id,{seq:1,x:1});
+  for(let i=0;i<130;i++)step(g);
+  assert.ok(p.x>x);
+  assert.equal(snapshot(g).countdown,null);
+  assert.equal(g.camera,0);
+  disconnect(g,'second');
+  assert.deepEqual(g.players.map(p=>p.id),['first']);
+  const position=p.x;
+  assert.equal(startWaitingGame(g,deck),true);
+  assert.equal(p.x,position);
+  assert.equal(snapshot(g).countdown,5);
+  for(let i=0;i<99;i++)step(g);
+  assert.equal(snapshot(g).countdown,1);
+  assert.equal(snapshot(g).word,null);
+  step(g);
+  assert.equal(snapshot(g).countdown,0);
+  assert.equal(snapshot(g).word,'run');
+  assert.ok(g.camera>0);
 });
 test('a throw retains the crate through windup and releases it on the third pose frame',()=>{
   const g=start(),p=g.players[0],crate=g.objects.find(o=>o.kind==='crate');
