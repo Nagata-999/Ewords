@@ -1,5 +1,5 @@
 import {createGame,questions,input,step,snapshot,STEP} from './engine.mjs';
-import {draw} from './renderer.mjs';
+import {draw,resetExits,exitReasons} from './renderer.mjs';
 import {createPracticeRivals} from './rivals.mjs';
 import {refreshLocalAvatar} from './local-avatar.mjs';
 const $=id=>document.getElementById(id);
@@ -39,6 +39,9 @@ function show(){
   $('lobby').hidden=true;$('play').hidden=false;
 }
 function reset(){
+  resetExits();
+  questionKey=null;
+  questionMotion?.cancel();
   clearInterval(timer);
   if(ws){ws.onclose=null;ws.close();}
   game=null;state=null;ws=null;keys.clear();stick=null;attack=false;action=false;
@@ -89,20 +92,40 @@ $('room').onsubmit=e=>{
   timer=setInterval(()=>{if(state&&!state.over&&socket.readyState===1)socket.send(JSON.stringify(controls()));},STEP*1000);
 };
 $('start').onclick=()=>ws?.send(JSON.stringify({type:'start'}));
-let label='';
+let label='',questionKey=null,questionMotion;
+const canvas=document.querySelector('canvas');
+function introduceQuestion(state){
+  const key=state.index+':'+state.word;
+  if(questionKey===key)return;
+  questionKey=key;
+  const word=$('word');
+  word.textContent=state.word;
+  questionMotion?.cancel();
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const card=word.getBoundingClientRect(),stage=canvas.getBoundingClientRect();
+  const x=stage.left+stage.width/2-card.left-card.width/2;
+  const y=stage.top+stage.height/2-card.top-card.height/2;
+  const scale=Math.min(1.7,(stage.width-24)/Math.max(1,card.width));
+  const center='translate('+x+'px,'+y+'px) scale('+scale+')';
+  questionMotion=word.animate([
+    {transform:center},{transform:center,offset:0.58,easing:'ease-out'},{transform:'none'}
+  ],{duration:1050});
+}
 function frame(now){
   requestAnimationFrame(frame);
   if(!state||$('play').hidden)return;
   const p=state.players.find(p=>p.id===id);
-  $('word').textContent=state.word;
   $('stats').textContent='第 '+(state.index+1)+' 問　生存 '+state.players.filter(p=>p.alive).length+' 人'+(p?'　正解 '+p.score:'　観戦');
   if(label!==JSON.stringify(state.options)){
     label=JSON.stringify(state.options);$('choices').style.gridTemplateColumns='repeat('+state.options.length+',minmax(0,1fr))';
     $('choices').replaceChildren(...state.options.map((meaning,i)=>Object.assign(document.createElement('span'),{textContent:String.fromCharCode(65+i)+' '+meaning})));
   }
-  draw(document.querySelector('canvas'),state,id,now);
+  introduceQuestion(state);
+  draw(canvas,state,id,now);
   const winner=state.players.find(p=>p.id===state.winner);
   const ranking=[...(winner?[winner.id]:[]),...state.out.slice().reverse()].map((id,i)=>{const p=state.players.find(p=>p.id===id);return (i+1)+'位 '+p.name+'（'+p.score+'問正解）';});
-  $('result').textContent=[p&&!p.alive?({wrong:'不正解',last:'正解ゲート到達が最下位',timeout:'時間切れ',danger:'危険ラインに到達',disconnect:'切断'}[p.reason]??'脱落'):'',state.feedback?state.feedback.word+' → '+state.feedback.meaning:'',state.over?(winner?'優勝 '+winner.name:'勝者なし'):'',...(state.over?ranking:[])].filter(Boolean).join('\n');
+  const reason=exitReasons[p?.reason];
+  const result=[p&&!p.alive?(reason?reason.label+' — '+reason.detail:'脱落'):'',state.feedback?state.feedback.word+' → '+state.feedback.meaning:'',state.over?(winner?'優勝 '+winner.name:'勝者なし'):'',...(state.over?ranking:[])].filter(Boolean).join('\n');
+  if($('result').textContent!==result)$('result').textContent=result;
 }
 requestAnimationFrame(frame);
