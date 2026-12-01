@@ -1,9 +1,13 @@
 import {createGame,questions,input,step,snapshot,STEP} from './engine.mjs';
 import {draw} from './renderer.mjs';
 import {createPracticeRivals} from './rivals.mjs';
+import {refreshLocalAvatar} from './local-avatar.mjs';
 const $=id=>document.getElementById(id);
 const local='practice';
 let game,state,ws,id,seq=0,attack=false,action=false,stick=null,timer,host=false;
+for(const event of ['storage','sushi-avatar-changed','sushi-profile-synced','focus','pageshow']){
+  addEventListener(event,refreshLocalAvatar);
+}
 const keys=new Set();
 const bindings=['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','z','x'];
 addEventListener('keydown',e=>{
@@ -30,7 +34,10 @@ function controls(){
   attack=false;action=false;
   return message;
 }
-function show(){ $('lobby').hidden=true;$('play').hidden=false; }
+function show(){
+  if($('play').hidden)refreshLocalAvatar();
+  $('lobby').hidden=true;$('play').hidden=false;
+}
 function reset(){
   clearInterval(timer);
   if(ws){ws.onclose=null;ws.close();}
