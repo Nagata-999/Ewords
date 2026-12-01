@@ -1,0 +1,93 @@
+import {createGame,questions,input,step,snapshot,STEP} from './engine.mjs';
+import {draw} from './renderer.mjs';
+const $=id=>document.getElementById(id);
+const local='practice';
+let game,state,ws,id,seq=0,attack=false,action=false,stick=null,timer,host=false;
+const keys=new Set();
+const bindings=['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','z','x'];
+addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if($('play').hidden||!bindings.includes(k)||e.target.matches('input,button'))return;
+  e.preventDefault();keys.add(k);
+  if(!e.repeat){attack||=k==='z';action||=k==='x';}
+});
+addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+addEventListener('blur',()=>{keys.clear();stick=null;attack=false;action=false;});
+const pad=$('stick');
+function move(e){
+  const r=pad.getBoundingClientRect();
+  stick={pointer:e.pointerId,x:Math.max(-1,Math.min(1,(e.clientX-r.left-r.width/2)/25)),y:Math.max(-1,Math.min(1,(r.top+r.height/2-e.clientY)/25))};
+}
+pad.onpointerdown=e=>{if(stick)return;pad.setPointerCapture(e.pointerId);move(e);};
+pad.onpointermove=e=>{if(stick?.pointer===e.pointerId)move(e);};
+pad.onlostpointercapture=e=>{if(stick?.pointer===e.pointerId)stick=null;};
+$('attack').onpointerdown=()=>{attack=true;};
+$('action').onpointerdown=()=>{action=true;};
+function controls(){
+  const any=(a,b)=>Number(keys.has(a)||keys.has(b));
+  const message={type:'input',seq:++seq,x:stick?.x??any('d','arrowright')-any('a','arrowleft'),y:stick?.y??any('w','arrowup')-any('s','arrowdown'),punch:attack,action};
+  attack=false;action=false;
+  return message;
+}
+function show(){ $('lobby').hidden=true;$('play').hidden=false; }
+function reset(){
+  clearInterval(timer);
+  if(ws){ws.onclose=null;ws.close();}
+  game=null;state=null;ws=null;keys.clear();stick=null;attack=false;action=false;
+  $('lobby').hidden=false;$('play').hidden=true;$('start').hidden=true;
+  $('status').textContent='';$('result').textContent='';
+}
+$('back').onclick=reset;
+$('solo').onclick=()=>{
+  reset();id=local;
+  const deck=questions(window.SushiWordRegistry?.words??[]);
+  if(!deck.length){$('status').textContent='単語を読み込めませんでした';return;}
+  game=createGame([{id,name:'練習',avatar:0}],deck);
+  show();
+  timer=setInterval(()=>{input(game,id,controls());step(game);state={...snapshot(game),feedback:game.players[0].missed};if(game.over)clearInterval(timer);},STEP*1000);
+};
+$('room').onsubmit=e=>{
+  e.preventDefault();reset();
+  host=e.submitter.value==='create';
+  const code=host?crypto.randomUUID().replaceAll('-','').slice(0,6).toUpperCase():$('code').value.toUpperCase();
+  if(!code){$('status').textContent='ルームコードを入力してください';return;}
+  const url=new URL('/room/'+code,$('endpoint').value);
+  if(url.protocol!=='https:'&&!(url.protocol==='http:'&&['localhost','127.0.0.1'].includes(url.hostname))){
+    $('status').textContent='HTTPS の Worker URL を入力してください';return;
+  }
+  url.protocol=url.protocol==='https:'?'wss:':'ws:';
+  const socket=new WebSocket(url);ws=socket;
+  $('status').textContent='接続中…';
+  socket.onopen=()=>socket.send(JSON.stringify({type:'join',create:host,name:$('name').value,spectate:$('spectate').checked}));
+  socket.onclose=()=>{$('status').textContent='切断されました';clearInterval(timer);$('start').hidden=true;};
+  socket.onmessage=e=>{
+    const m=JSON.parse(e.data);
+    if(m.type==='error')$('status').textContent=m.message;
+    if(m.type==='joined'){id=m.id;$('code').value=code;}
+    if(m.type==='lobby'){
+      $('status').textContent='ルーム '+code+' · '+m.players.join('、');
+      $('start').hidden=m.host!==id;
+      $('start').disabled=m.players.length<2;
+    }
+    if(m.type==='state'){state=m.state;show();}
+  };
+  timer=setInterval(()=>{if(state&&!state.over&&socket.readyState===1)socket.send(JSON.stringify(controls()));},STEP*1000);
+};
+$('start').onclick=()=>ws?.send(JSON.stringify({type:'start'}));
+let label='';
+function frame(now){
+  requestAnimationFrame(frame);
+  if(!state||$('play').hidden)return;
+  const p=state.players.find(p=>p.id===id);
+  $('word').textContent=state.word;
+  $('stats').textContent='第 '+(state.index+1)+' 問　生存 '+state.players.filter(p=>p.alive).length+' 人'+(p?'　正解 '+p.score:'　観戦');
+  if(label!==JSON.stringify(state.options)){
+    label=JSON.stringify(state.options);$('choices').style.gridTemplateColumns='repeat('+state.options.length+',minmax(0,1fr))';
+    $('choices').replaceChildren(...state.options.map((meaning,i)=>Object.assign(document.createElement('span'),{textContent:String.fromCharCode(65+i)+' '+meaning})));
+  }
+  draw(document.querySelector('canvas'),state,id,now);
+  const winner=state.players.find(p=>p.id===state.winner);
+  const ranking=[...(winner?[winner.id]:[]),...state.out.slice().reverse()].map((id,i)=>{const p=state.players.find(p=>p.id===id);return (i+1)+'位 '+p.name+'（'+p.score+'問正解）';});
+  $('result').textContent=[p&&!p.alive?({wrong:'不正解',last:'正解ゲート到達が最下位',timeout:'時間切れ',danger:'危険ラインに到達',disconnect:'切断'}[p.reason]??'脱落'):'',state.feedback?state.feedback.word+' → '+state.feedback.meaning:'',state.over?(winner?'優勝 '+winner.name:'勝者なし'):'',...(state.over?ranking:[])].filter(Boolean).join('\n');
+}
+requestAnimationFrame(frame);
