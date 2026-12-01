@@ -14,7 +14,8 @@ export function createPracticeRivals(){
       for(const bot of bots){
         const player=game.players.find(p=>p.id===bot.id);
         if(!player.alive)continue;
-        if(bot.question!==game.index){
+        const revealed=game.tick>=game.revealAt;
+        if(revealed&&bot.question!==game.index){
           const width=W/question.options.length;
           const lane=Math.random()<0.88?question.answer:Math.floor(Math.random()*question.options.length);
           bot.gateX=width*(lane+between(0.2,0.8));
@@ -22,7 +23,7 @@ export function createPracticeRivals(){
         }
         const warmup=game.tick<0;
         const distance=game.gate-player.y;
-        const approach=!warmup&&player.answered!==game.index&&distance<280;
+        const approach=revealed&&!warmup&&player.answered!==game.index&&distance<280;
         const reconsider=game.tick>=bot.next;
         if(reconsider){
           bot.next=game.tick+Math.floor(between(5,18));
