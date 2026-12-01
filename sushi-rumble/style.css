@@ -8,3 +8,8 @@
 #speech[hidden]{display:none}
 #speech-text{flex:1;min-width:120px;max-width:420px}
 
+
+#word.waiting{font-size:clamp(16px,2.5vw,24px);border-color:#719083}
+#hud{min-height:clamp(44px,6vw,58px)}
+#choices:empty{min-height:26px}
+
