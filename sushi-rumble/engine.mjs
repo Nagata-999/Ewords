@@ -21,12 +21,31 @@ export function questions(words,count=6){
     return [{word:w.en,options,answer:options.indexOf(meaning)}];
   }).slice(0,19);
 }
+function spawn(player,x){
+  return {...player,x,y:100,alive:true,score:0,dx:0,dy:1,kx:0,ky:0,seq:0,stun:0,shield:0,cooldown:0};
+}
 export function createGame(roster,deck,settings={}){
-  if(!roster.length || !deck.length)throw new Error('Players and questions required');
-  const game={players:roster.map((p,i)=>({...p,x:W*(i+1)/(roster.length+1),y:100,alive:true,score:0,dx:0,dy:1,kx:0,ky:0,seq:0,stun:0,shield:0,cooldown:0})),
-    deck,index:0,camera:0,tick:-COUNTDOWN_TICKS,revealAt:0,gate:720,objects:[],arrivals:[],out:[],settings,over:false,winner:null};
+  if(!settings.waiting&&(!roster.length||!deck.length))throw new Error('Players and questions required');
+  const waiting=settings.waiting===true;
+  const game={players:roster.map((p,i)=>spawn(p,W*(i+1)/(roster.length+1))),
+    deck,index:0,camera:0,tick:waiting?0:-COUNTDOWN_TICKS,startAt:0,waiting,revealAt:0,gate:720,objects:[],arrivals:[],out:[],settings,over:false,winner:null};
   addObjects(game);
   return game;
+}
+export function addWaitingPlayer(g,player){
+  if(!g.waiting)return;
+  const lanes=Array.from({length:20},(_,i)=>W*(i+1)/21);
+  const clearance=x=>Math.min(W,...g.players.map(p=>Math.hypot(p.x-x,p.y-100)));
+  const x=lanes.reduce((best,lane)=>clearance(lane)>clearance(best)?lane:best,W/2);
+  g.players.push(spawn(player,x));
+}
+export function startWaitingGame(g,deck=g.deck){
+  if(!g.waiting||!g.players.length||!deck.length)return false;
+  g.deck=deck;
+  g.waiting=false;
+  g.startAt=g.tick+COUNTDOWN_TICKS;
+  g.revealAt=g.startAt;
+  return true;
 }
 function addObjects(g){
   for(const [i,kind] of shuffle(OBJECT_KINDS).entries()){
@@ -56,7 +75,11 @@ function eliminate(g,p,reason){
 }
 export function disconnect(g,id){
   const p=g.players.find(p=>p.id===id&&p.alive);
-  if(p&&!g.over)eliminate(g,p,'disconnect');
+  if(!p||g.over)return;
+  if(g.waiting){
+    drop(g,p);
+    g.players=g.players.filter(player=>player!==p);
+  }else eliminate(g,p,'disconnect');
 }
 export function input(g,id,message){
   const p=g.players.find(p=>p.id===id&&p.alive);
@@ -69,7 +92,8 @@ export function input(g,id,message){
 function scrollSpeed(g){return (g.settings.speed??72)+g.index*(g.settings.accel??3);}
 export function step(g){
   if(g.over)return;
-  const running=++g.tick>=0;
+  g.tick++;
+  const running=!g.waiting&&g.tick>=g.startAt;
   if(running)g.camera+=scrollSpeed(g)*STEP;
   const revealed=g.tick>=g.revealAt;
   const q=g.deck[g.index];
@@ -146,6 +170,9 @@ export function step(g){
     o.x=clamp(x+o.vx*STEP,14,W-14);
     o.y=y+o.vy*STEP;
     if(o.x===14||o.x===W-14)o.vx*=-0.5;
+    if(!running&&(o.y<14||o.y>H-14)){
+      o.y=clamp(o.y,14,H-14);o.vy*=-0.5;
+    }
     o.z+=o.vz*STEP;o.vz-=520*STEP;
     if(o.thrower&&o.z<43){
       const dx=o.x-x,dy=o.y-y;
@@ -187,9 +214,11 @@ export function step(g){
   }
 }
 export function snapshot(g){
-  const revealed=g.tick>=g.revealAt;
+  const revealed=!g.waiting&&g.tick>=g.revealAt;
+  const elapsed=(g.tick-g.startAt)*STEP;
+  const countdown=!g.waiting&&elapsed<0.65?Math.max(0,Math.ceil(-elapsed)):null;
   const {word,options}=revealed?g.deck[g.index]:{word:null,options:[]};
-  return {tick:g.tick,camera:g.camera,gate:revealed?g.gate:null,index:g.index,word,options,over:g.over,winner:g.winner,out:g.out,
+  return {tick:g.tick,countdown,waiting:g.waiting,camera:g.camera,gate:revealed?g.gate:null,index:g.index,word,options,over:g.over,winner:g.winner,out:g.out,
     objects:g.objects.map(({id,kind,x,y,z,owner,vx,vy})=>({id,kind,x,y,z,owner,airborne:z>0&&!owner&&Math.hypot(vx,vy)>1})),
     players:g.players.map(({input,inputTick,missed,...p})=>p)};
 }
