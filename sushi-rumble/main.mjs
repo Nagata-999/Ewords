@@ -1,5 +1,6 @@
 import {createGame,questions,input,step,snapshot,STEP} from './engine.mjs';
 import {draw} from './renderer.mjs';
+import {createPracticeRivals} from './rivals.mjs';
 const $=id=>document.getElementById(id);
 const local='practice';
 let game,state,ws,id,seq=0,attack=false,action=false,stick=null,timer,host=false;
@@ -42,9 +43,16 @@ $('solo').onclick=()=>{
   reset();id=local;
   const deck=questions(window.SushiWordRegistry?.words??[]);
   if(!deck.length){$('status').textContent='単語を読み込めませんでした';return;}
-  game=createGame([{id,name:'練習',avatar:0}],deck);
+  const rivals=createPracticeRivals();
+  game=createGame([{id,name:'練習',avatar:0},...rivals.roster],deck);
   show();
-  timer=setInterval(()=>{input(game,id,controls());step(game);state={...snapshot(game),feedback:game.players[0].missed};if(game.over)clearInterval(timer);},STEP*1000);
+  timer=setInterval(()=>{
+    input(game,id,controls());
+    rivals.update(game);
+    step(game);
+    state={...snapshot(game),feedback:game.players[0].missed};
+    if(game.over)clearInterval(timer);
+  },STEP*1000);
 };
 $('room').onsubmit=e=>{
   e.preventDefault();reset();
