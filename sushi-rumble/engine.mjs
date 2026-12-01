@@ -1,0 +1,168 @@
+export const W = 960, H = 540, STEP = 0.05;
+const SPEED = 211, GAP = 610;
+const clamp = (n,a,b) => Math.max(a, Math.min(b,n));
+const shuffle = rows => {
+  const result = [...rows];
+  for(let i=result.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [result[i],result[j]]=[result[j],result[i]];
+  }
+  return result;
+};
+export function questions(words,count=6){
+  const rows=shuffle([...new Map(words.map(w=>[w.en.trim().toLowerCase(),w])).values()]);
+  return rows.flatMap(w=>{
+    const meaning=w.jp.trim();
+    const wrong=[...new Set(rows.filter(r=>r!==w).map(r=>r.jp.trim()))].filter(r=>r&&r!==meaning).slice(0,count-1);
+    if(!meaning || wrong.length<count-1)return [];
+    const options=shuffle([meaning,...wrong]);
+    return [{word:w.en,options,answer:options.indexOf(meaning)}];
+  }).slice(0,19);
+}
+export function createGame(roster,deck,settings={}){
+  if(!roster.length || !deck.length)throw new Error('Players and questions required');
+  const game={players:roster.map((p,i)=>({...p,x:W*(i+1)/(roster.length+1),y:100,alive:true,score:0,dx:0,dy:1,kx:0,ky:0,seq:0,stun:0,shield:0,cooldown:0})),
+    deck,index:0,camera:0,tick:-60,gate:420,objects:[],arrivals:[],out:[],settings,over:false,winner:null};
+  addObjects(game);
+  return game;
+}
+function addObjects(g){
+  for(let i=0;i<6;i++)g.objects.push({id:g.index*6+i,x:80+i*155,y:g.gate-240+(i%2)*95,z:0,vx:0,vy:0,vz:0,owner:null,thrower:null});
+}
+function drop(g,p){
+  const o=g.objects.find(o=>o.owner===p.id);
+  if(o)Object.assign(o,{owner:null,x:p.x,y:p.y,z:10,vx:0,vy:0,vz:0,thrower:null});
+  return o;
+}
+function hit(g,p,dx,dy){
+  if(p.shield>0)return false;
+  drop(g,p);
+  Object.assign(p,{stun:0.65,shield:1.35,kx:dx*235,ky:dy*235});
+  return true;
+}
+function eliminate(g,p,reason){
+  drop(g,p);
+  p.alive=false;
+  p.reason=reason;
+  p.eliminated=g.tick;
+  g.out.push(p.id);
+}
+export function disconnect(g,id){
+  const p=g.players.find(p=>p.id===id&&p.alive);
+  if(p&&!g.over)eliminate(g,p,'disconnect');
+}
+export function input(g,id,message){
+  const p=g.players.find(p=>p.id===id&&p.alive);
+  if(!p || !Number.isSafeInteger(message.seq) || message.seq<=p.seq)return;
+  const axis=n=>Number.isFinite(n)?clamp(n,-1,1):0;
+  p.seq=message.seq;
+  p.input={x:axis(message.x),y:axis(message.y),punch:message.punch===true||p.input?.punch,action:message.action===true||p.input?.action};
+  p.inputTick=g.tick;
+}
+export function step(g){
+  if(g.over || ++g.tick<0)return;
+  g.camera+=(g.settings.speed??72)*STEP+g.index*(g.settings.accel??3)*STEP;
+  const q=g.deck[g.index];
+  const crossing=[];
+  for(const p of g.players){
+    if(!p.alive)continue;
+    const before=p.y, oldX=p.x;
+    p.stun=Math.max(0,p.stun-STEP);
+    p.shield=Math.max(0,p.shield-STEP);
+    p.cooldown=Math.max(0,p.cooldown-STEP);
+    const i=g.tick-p.inputTick<=10?p.input:null;
+    if(i&&p.stun===0){
+      const norm=Math.max(1,Math.hypot(i.x,i.y));
+      if(i.x||i.y){
+        const length=Math.hypot(i.x,i.y);
+        p.dx=i.x/length; p.dy=i.y/length;
+      }
+      p.x+=i.x/norm*SPEED*STEP;
+      p.y+=i.y/norm*SPEED*STEP;
+      p.moving=Boolean(i.x||i.y);
+      if(i.punch&&p.cooldown===0&&g.settings.punch!==false){
+        p.cooldown=0.7; p.pose='punch'; p.poseUntil=g.tick+6;
+        for(const target of g.players){
+          const dx=target.x-p.x,dy=target.y-p.y;
+          if(target!==p&&target.alive&&Math.hypot(dx,dy)<48&&dx*p.dx+dy*p.dy>0)hit(g,target,p.dx,p.dy);
+        }
+      }
+      if(i.action&&g.settings.throwing!==false){
+        const o=drop(g,p);
+        if(o){
+          Object.assign(o,{z:30,vx:p.dx*540,vy:p.dy*540,vz:105,thrower:p.id});
+          p.pose='throw';
+        }else{
+          const near=g.objects.find(o=>!o.owner&&o.z===0&&Math.hypot(o.x-p.x,o.y-p.y)<42);
+          if(near){near.owner=p.id;p.pose='pickup';}
+        }
+        p.poseUntil=g.tick+6;
+      }
+    }else p.moving=false;
+    if(p.input){p.input.action=false;p.input.punch=false;}
+    p.x=clamp(p.x+p.kx*STEP,18,W-18);
+    p.y=Math.min(g.camera+H-20,p.y+p.ky*STEP);
+    p.kx*=0.81;p.ky*=0.81;
+    if(p.y<g.camera+12){eliminate(g,p,'danger');continue;}
+    if(before<g.gate&&p.y>=g.gate&&p.answered!==g.index){
+      const t=(g.gate-before)/(p.y-before);
+      crossing.push({p,t,x:oldX+(p.x-oldX)*t});
+    }
+  }
+  crossing.sort((a,b)=>a.t-b.t||((g.players.indexOf(a.p)+g.index)%g.players.length)-((g.players.indexOf(b.p)+g.index)%g.players.length));
+  for(const {p,x} of crossing){
+    if(Math.floor(x/W*q.options.length)!==q.answer){
+      p.missed={word:q.word,meaning:q.options[q.answer]};eliminate(g,p,'wrong');
+    }else{p.answered=g.index;p.score++;g.arrivals.push(p.id);}
+  }
+  for(const o of g.objects){
+    if(o.owner){
+      const p=g.players.find(p=>p.id===o.owner);
+      o.x=p.x;o.y=p.y;o.z=38;continue;
+    }
+    if(o.z<=0)continue;
+    const x=o.x,y=o.y;
+    o.x=clamp(x+o.vx*STEP,14,W-14);
+    o.y=y+o.vy*STEP;
+    if(o.x===14||o.x===W-14)o.vx*=-0.5;
+    o.z+=o.vz*STEP;o.vz-=520*STEP;
+    if(o.thrower&&o.z<43){
+      const dx=o.x-x,dy=o.y-y;
+      for(const p of g.players){
+        if(!p.alive||p.id===o.thrower)continue;
+        const t=clamp(((p.x-x)*dx+(p.y-y)*dy)/(dx*dx+dy*dy||1),0,1);
+        const speed=Math.hypot(o.vx,o.vy)||1;
+        if(Math.hypot(p.x-x-dx*t,p.y-y-dy*t)<22&&hit(g,p,o.vx/speed,o.vy/speed)){
+          o.thrower=null;o.vx*=0.18;o.vy*=0.18;break;
+        }
+      }
+    }
+    if(o.z<=0){
+      if(o.vz< -100){o.z=1;o.vz*=-0.25;o.vx*=0.35;o.vy*=0.35;}
+      else Object.assign(o,{z:0,vz:0,vx:0,vy:0,thrower:null});
+    }
+  }
+  g.objects=g.objects.filter(o=>o.owner||o.y>=g.camera-60);
+  let alive=g.players.filter(p=>p.alive);
+  const solo=g.players.length===1;
+  if(alive.length&&(alive.every(p=>p.answered===g.index)||g.camera>=g.gate-18)){
+    for(const p of alive)if(p.answered!==g.index)eliminate(g,p,'timeout');
+    alive=g.arrivals.map(id=>g.players.find(p=>p.id===id)).filter(p=>p.alive);
+    if(alive.length>1)eliminate(g,alive.pop(),'last');
+    if((solo?alive.length>0:alive.length>1)&&g.index+1<g.deck.length){
+      g.index++;g.gate+=GAP;g.arrivals=[];addObjects(g);return;
+    }
+    if(alive.length)g.winner=alive[0].id;
+    g.over=true;
+    return;
+  }
+  if(!alive.length||(!solo&&alive.length===1)){
+    g.over=true;g.winner=alive[0]?.id??null;
+  }
+}
+export function snapshot(g){
+  const {word,options}=g.deck[g.index];
+  return {tick:g.tick,camera:g.camera,gate:g.gate,index:g.index,word,options,over:g.over,winner:g.winner,out:g.out,
+    objects:g.objects.map(({id,x,y,z,owner})=>({id,x,y,z,owner})),
+    players:g.players.map(({input,inputTick,missed,...p})=>p)};
+}
