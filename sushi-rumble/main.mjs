@@ -3,7 +3,9 @@ import {draw,resetExits,exitReasons} from './renderer.mjs';
 import {createPracticeRivals} from './rivals.mjs';
 import {refreshLocalAvatar} from './local-avatar.mjs';
 import {speechText,SPEECH_LIMIT} from './speech.mjs';
+import {createBgm} from './bgm.mjs';
 const $=id=>document.getElementById(id);
+const setBgmActive=createBgm($('bgm'),$('bgm-toggle'));
 const local='practice';
 let game,state,ws,id,seq=0,attack=false,action=false,stick=null,timer,host=false;
 for(const event of ['storage','sushi-avatar-changed','sushi-profile-synced','focus','pageshow']){
@@ -45,6 +47,7 @@ function show(){
   $('lobby').hidden=true;$('play').hidden=false;
 }
 function reset(){
+  setBgmActive(false);
   resetExits();
   bubbles.clear();
   speechField.value='';
@@ -85,7 +88,7 @@ $('solo').onclick=()=>{
     rivals.update(game);
     step(game);
     state={...snapshot(game),feedback:game.players[0].missed};
-    if(game.over)clearInterval(timer);
+    if(game.over){setBgmActive(false);clearInterval(timer);}
   },STEP*1000);
 };
 function setJoinFields(open){
@@ -126,6 +129,7 @@ function connectRoom(create){
     socket.onclose=()=>{
       if(ws!==socket)return;
       if(!rejected)$('status').textContent=joined?'接続が切れました':'対戦サーバーに接続できませんでした';
+      setBgmActive(false);
       clearInterval(timer);$('start').hidden=true;
     };
     socket.onmessage=e=>{
@@ -150,6 +154,7 @@ function connectRoom(create){
       }
       if(m.type==='state'){
         state=m.state;
+        setBgmActive(!state.waiting&&!state.over);
         if(!state.waiting)$('start').hidden=true;
         show();
       }
@@ -161,7 +166,7 @@ function connectRoom(create){
 }
 $('start').onclick=()=>{
   if(game){
-    if(startWaitingGame(game))$('start').hidden=true;
+    if(startWaitingGame(game)){$('start').hidden=true;setBgmActive(true);}
   }else if(ws?.readyState===WebSocket.OPEN)ws.send(JSON.stringify({type:'start'}));
 };
 let label='',questionKey=null,questionMotion;
