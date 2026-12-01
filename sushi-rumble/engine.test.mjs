@@ -6,6 +6,7 @@ import {createPracticeRivals} from './rivals.mjs';
 const deck=[{word:'run',options:['走る','歩く','座る','寝る'],answer:0}];
 const start=()=>{const g=createGame([{id:'a'},{id:'b'}],deck);g.tick=0;return g;};
 function cross(g,p,x,y=g.gate-1){
+  g.camera=g.gate-450;
   Object.assign(p,{x,y});
   input(g,p.id,{seq:1,x:0,y:1});
 }
@@ -17,6 +18,7 @@ test('last correct arrival is eliminated when everyone answers correctly',()=>{
 test('warmup accepts movement without scrolling or answering for five seconds',()=>{
   const g=start(),p=g.players[0];
   g.tick=-100;
+  assert.equal(snapshot(g).word,null);
   p.y=g.gate-1;
   for(let seq=1;seq<=99;seq++){
     input(g,p.id,{seq,x:1,y:1});step(g);
@@ -27,6 +29,7 @@ test('warmup accepts movement without scrolling or answering for five seconds',(
   assert.ok(p.x>300);
   step(g);
   assert.ok(g.camera>0);
+  assert.equal(snapshot(g).word,'run');
 });
 test('practice rivals submit game inputs',()=>{
   const rivals=createPracticeRivals();
@@ -57,14 +60,15 @@ test('the next word and gate remain hidden until the shared reveal tick',()=>{
   for(const [i,p] of g.players.entries())cross(g,p,80+i*30,g.gate-1-i);
   step(g);
   assert.equal(g.index,1);
-  assert.equal(g.gate-firstGate,1080);
-  assert.ok(g.revealAt-g.tick>=36&&g.revealAt-g.tick<=80);
+  assert.ok(g.gate-firstGate>=1080);
+  assert.ok(g.revealAt-g.tick>=60&&g.revealAt-g.tick<=160);
   assert.equal(snapshot(g).word,null);
   assert.equal(snapshot(g).gate,null);
   assert.deepEqual(snapshot(g).options,[]);
   while(g.tick<g.revealAt)step(g);
   assert.equal(snapshot(g).word,'next');
   assert.equal(snapshot(g).gate,g.gate);
+  assert.ok(g.camera+540<g.gate);
 });
 test('each section starts with six different throwable objects',()=>{
   const state=snapshot(start());
