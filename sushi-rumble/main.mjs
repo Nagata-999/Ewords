@@ -93,11 +93,13 @@ $('solo').onclick=()=>{
 };
 function setJoinFields(open){
   $('join-fields').hidden=!open;
+  $('create-fields').hidden=open;
+  $('npc-count').disabled=open;
   $('join-toggle').setAttribute('aria-expanded',String(open));
   if(open)$('code').focus();
 }
 $('join-toggle').onclick=()=>setJoinFields($('join-fields').hidden);
-$('create-room').onclick=()=>{if($('name').reportValidity())connectRoom(true);};
+$('create-room').onclick=()=>{if($('name').reportValidity()&&$('npc-count').reportValidity())connectRoom(true);};
 $('room').onsubmit=e=>{
   e.preventDefault();
   if($('join-fields').hidden)setJoinFields(true);
@@ -115,6 +117,7 @@ function connectRoom(create){
   const url=new URL('/api/rumble/room/',origin);
   url.protocol=url.protocol==='https:'?'wss:':'ws:';
   const join={type:'join',create:host,name:$('name').value,spectate:$('spectate').checked};
+  if(host)join.npcCount=$('npc-count').valueAsNumber;
   $('status').textContent='接続中…';
   const tried=new Set();
   function connect(){
@@ -150,9 +153,11 @@ function connectRoom(create){
         setJoinFields(false);
       }
       if(m.type==='lobby'){
-        $('status').textContent=m.players.join('、')||'参加者を待っています';
+        const names=[...m.players];
+        if(m.npcCount>0)names.push('NPC '+m.npcCount+' 体');
+        $('status').textContent=names.join('、')||'参加者を待っています';
         $('start').hidden=m.host!==id;
-        $('start').disabled=m.players.length<2;
+        $('start').disabled=!(m.canStart??m.players.length>=2);
       }
       if(m.type==='state'){
         state=m.state;
