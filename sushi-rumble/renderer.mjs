@@ -1,6 +1,7 @@
 import {STEP} from './engine.mjs';
 import {hasLocalAvatar,localAvatarFrame} from './local-avatar.mjs';
 import {drawExits} from './elimination-effects.mjs';
+import {drawObject} from './object-art.mjs';
 export {resetExits,exitReasons} from './elimination-effects.mjs';
 
 const palette=['#e58855','#b78252','#e4d6bd','#ee953f','#a26b48','#eee3ca','#76ad48','#609ab2','#d3a85e','#ae745b','#8d8172','#ebbb48'];
@@ -18,7 +19,7 @@ export function draw(canvas,s,id,now,bubbles){
     for(let x=48;x<920;x+=32)rect((x+y)%64?'#d2b17c':'#ccaa77',x,Y(y),22,2);
     rect('#365f3e',12,Y(y),10,4);rect('#365f3e',939,Y(y),10,4);
   }
-  const width=960/s.options.length;
+  const width=960/Math.max(1,s.options.length);
   s.options.forEach((_,i)=>{
     const y=Y(s.gate),x=i*width;
     rect(i%2?'#446c81':'#4e7754',x,y-15,width-3,28);
@@ -72,9 +73,7 @@ export function draw(canvas,s,id,now,bubbles){
     const x=o.x+(side?Math.sign(owner.dx)*12:0);
     const y=Y(o.y)+(owner?13:0);
     if(!o.owner)rect('#766147',o.x-9,y,18,4);
-    rect('#704625',x-11,y-o.z-14,22,18);
-    rect('#d69a46',x-8,y-o.z-12,16,13);
-    rect('#a06734',x-2,y-o.z-12,4,13);
+    drawObject(c,o,x,y,now);
   }
   rect('#ad413b',0,527,960,13);
   c.fillStyle='#fff2ca';c.font='bold 11px monospace';c.textAlign='center';c.fillText('DANGER',480,538);
