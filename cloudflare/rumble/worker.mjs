@@ -3,7 +3,7 @@ import {speechText} from '../../sushi-rumble/speech.mjs';
 
 export default {
   fetch(request,env){
-    const match=new URL(request.url).pathname.match(/^\/room\/([0-9]{4})$/);
+    const match=new URL(request.url).pathname.match(/^\/api\/rumble\/room\/([0-9]{4})$/);
     if(!match)return new Response('Room not found',{status:404});
     if(request.headers.get('Upgrade')?.toLowerCase()!=='websocket')return new Response('WebSocket required',{status:426});
     return env.ROOM.get(env.ROOM.idFromName(match[1])).fetch(request);
