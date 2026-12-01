@@ -1,4 +1,4 @@
-import {STEP} from './engine.mjs';
+import {STEP,H} from './engine.mjs';
 import {hasLocalAvatar,localAvatarFrame} from './local-avatar.mjs';
 import {drawExits} from './elimination-effects.mjs';
 import {drawObject} from './object-art.mjs';
@@ -10,21 +10,23 @@ export function draw(canvas,s,id,now,bubbles){
   if(s.over&&endState!==s){endState=s;endAt=now;}
   const endElapsed=s.over?(now-endAt)/1000:0;
   const c=canvas.getContext('2d');
-  const Y=y=>540-y+s.camera;
+  const height=canvas.height;
+  const scale=height>H?1.55:1;
+  const Y=y=>(H-y+s.camera)*height/H;
   const speech=[];
   const rect=(color,x,y,w,h)=>{c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h);};
-  rect('#78a45d',0,0,960,540);
-  rect('#c5a373',36,0,888,540);
-  for(let y=Math.floor(s.camera/32)*32;y<s.camera+575;y+=32){
+  rect('#78a45d',0,0,960,height);
+  rect('#c5a373',36,0,888,height);
+  for(let y=Math.floor(s.camera/32)*32;y<s.camera+H+35;y+=32){
     for(let x=48;x<920;x+=32)rect((x+y)%64?'#d2b17c':'#ccaa77',x,Y(y),22,2);
     rect('#365f3e',12,Y(y),10,4);rect('#365f3e',939,Y(y),10,4);
   }
   const width=960/Math.max(1,s.options.length);
   s.options.forEach((_,i)=>{
     const y=Y(s.gate),x=i*width;
-    rect(i%2?'#446c81':'#4e7754',x,y-15,width-3,28);
-    rect('#fff3c4',x+4,y-15,4,35);
-    c.fillStyle='#fff3c4';c.textAlign='center';c.font='bold 20px monospace';c.fillText(String.fromCharCode(65+i),x+width/2,y+5);
+    rect(i%2?'#446c81':'#4e7754',x,y-15*scale,width-3,28*scale);
+    rect('#fff3c4',x+4,y-15*scale,4,35*scale);
+    c.fillStyle='#fff3c4';c.textAlign='center';c.font='bold '+(20*scale)+'px monospace';c.fillText(String.fromCharCode(65+i),x+width/2,y+5*scale);
   });
   for(const p of [...s.players].sort((a,b)=>b.y-a.y)){
     if(!p.alive&&s.tick-p.eliminated>12&&!(s.over&&p.id===id))continue;
@@ -35,6 +37,12 @@ export function draw(canvas,s,id,now,bubbles){
     const carried=s.objects.find(o=>o.owner===p.id);
     const avatar=p.id===id?localAvatarFrame(p,s,Boolean(carried),now,endElapsed):null;
     const actorLift=s.over&&!p.alive&&avatar?Math.max(0,lift-endElapsed*90):lift;
+    c.save();
+    if(scale!==1){c.translate(x,y);c.scale(scale,scale);c.translate(-x,-y);}
+    if(p.id===id){
+      c.strokeStyle='#fff4b6';c.lineWidth=3;
+      c.beginPath();c.ellipse(x,y,17,6,0,0,Math.PI*2);c.stroke();
+    }
     rect('#725c42',x-15,y+1,30,5);
     if(avatar){
       c.imageSmoothingEnabled=false;
@@ -59,38 +67,43 @@ export function draw(canvas,s,id,now,bubbles){
     }
     if(p.poseUntil>s.tick&&p.pose==='punch')rect(color,x+p.dx*19-6,y-p.dy*15-19,12,8);
     if(p.stun>0||!p.alive)rect('#ffe764',x+Math.sin(now/75)*16,y-37-lift,6,6);
-    c.textAlign='center';c.font='bold 12px system-ui';c.strokeStyle='#243332';c.lineWidth=3;
+    c.textAlign='center';c.font='bold '+(scale===1?12:p.id===id?19:15)+'px system-ui';c.strokeStyle='#243332';c.lineWidth=3;
     const name=(p.id===id?'▼ ':'')+p.name;
     const nameY=y-(avatar?51:38)-actorLift;
     c.strokeText(name,x,nameY);c.fillStyle='#fff9d9';c.fillText(name,x,nameY);
+    c.restore();
     const bubble=bubbles?.get(p.id);
-    if(p.alive&&bubble?.until>now)speech.push({x,y:nameY-28,text:bubble.text});
+    if(p.alive&&bubble?.until>now)speech.push({x,y:y+(nameY-y-28)*scale,text:bubble.text});
     else if(bubble&&bubble.until<=now)bubbles.delete(p.id);
   }
   for(const o of s.objects){
     const owner=o.owner===id?s.players.find(p=>p.id===id):null;
     const side=owner&&Math.abs(owner.dx)>Math.abs(owner.dy);
     const x=o.x+(side?Math.sign(owner.dx)*12:0);
-    const y=Y(o.y)+(owner?13:0);
+    const ground=Y(o.y),y=ground+(owner?13:0);
+    c.save();
+    if(scale!==1){c.translate(o.x,ground);c.scale(scale,scale);c.translate(-o.x,-ground);}
     if(!o.owner)rect('#766147',o.x-9,y,18,4);
     drawObject(c,o,x,y,now);
+    c.restore();
   }
-  rect('#ad413b',0,527,960,13);
-  c.fillStyle='#fff2ca';c.font='bold 11px monospace';c.textAlign='center';c.fillText('DANGER',480,538);
+  const dangerHeight=scale===1?13:28;
+  rect('#ad413b',0,height-dangerHeight,960,dangerHeight);
+  c.fillStyle='#fff2ca';c.font='bold '+(scale===1?11:23)+'px monospace';c.textAlign='center';c.fillText('DANGER',480,height-(scale===1?2:5));
   for(const {x,y,text} of speech){
-    c.font='bold 16px system-ui';c.textAlign='center';
-    const width=Math.min(520,c.measureText(text).width+20);
+    c.font='bold '+(16*scale)+'px system-ui';c.textAlign='center';
+    const width=Math.min(730,c.measureText(text).width+20);
     const left=Math.max(4,Math.min(956-width,x-width/2));
-    const top=Math.max(4,Math.min(495,y));
-    rect('#263b35',left-2,top-2,width+4,26);
-    rect('#fff5d0',left,top,width,22);
+    const top=Math.max(4,Math.min(height-45*scale,y));
+    rect('#263b35',left-2,top-2,width+4,22*scale+4);
+    rect('#fff5d0',left,top,width,22*scale);
     c.fillStyle='#263b35';
-    c.fillText(text,left+width/2,top+16,width-16);
+    c.fillText(text,left+width/2,top+16*scale,width-16);
   }
-  drawExits(c,s,id,now);
+  drawExits(c,s,id,now,Y,height,scale);
   if(s.countdown!=null){
     const countdown=s.countdown>0?String(s.countdown):'GO!';
-    c.font='bold 76px system-ui';c.strokeStyle='#263328';c.lineWidth=7;
-    c.strokeText(countdown,480,375);c.fillText(countdown,480,375);
+    c.font='bold '+(76*scale)+'px system-ui';c.strokeStyle='#263328';c.lineWidth=7;
+    c.strokeText(countdown,480,height*(375/H));c.fillText(countdown,480,height*(375/H));
   }
 }
