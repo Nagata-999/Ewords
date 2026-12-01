@@ -1,4 +1,5 @@
 import {createGame,questions,disconnect,input,step,snapshot,STEP} from '../../sushi-rumble/engine.mjs';
+import {speechText} from '../../sushi-rumble/speech.mjs';
 
 export default {
   fetch(request,env){
@@ -64,6 +65,13 @@ export class RumbleRoom {
       return;
     }
     if(m.type==='input'&&this.game&&!c.spectate){input(this.game,c.id,m);return;}
+    if(m.type==='speech'){
+      const text=speechText(m.text);
+      if(!text||now-(c.lastSpeech??0)<900||!this.game?.players.some(p=>p.id===c.id&&p.alive))return;
+      c.lastSpeech=now;
+      for(const [peer,record] of this.clients)if(record.ready)this.send(peer,{type:'speech',id:c.id,text});
+      return;
+    }
     if(m.type==='ping'){this.send(socket,{type:'pong'});return;}
     if(m.type!=='start'||c.id!==this.host||this.game||this.loading)return;
     const roster=[...this.clients.values()].filter(r=>r.ready&&!r.spectate);
