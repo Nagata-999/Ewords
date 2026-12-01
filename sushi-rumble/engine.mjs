@@ -1,6 +1,6 @@
 export const W = 960, H = 540, STEP = 0.05;
 const SPEED = 211, GAP = 1080, COUNTDOWN_TICKS = 5 / STEP;
-const REVEAL_MIN_TICKS = 36, REVEAL_MAX_TICKS = 80;
+const REVEAL_MIN_TICKS = 3 / STEP, REVEAL_MAX_TICKS = 8 / STEP;
 const OBJECT_KINDS = ['crate','rock','ball','barrel','bucket','chair'];
 const clamp = (n,a,b) => Math.max(a, Math.min(b,n));
 const shuffle = rows => {
@@ -24,13 +24,13 @@ export function questions(words,count=6){
 export function createGame(roster,deck,settings={}){
   if(!roster.length || !deck.length)throw new Error('Players and questions required');
   const game={players:roster.map((p,i)=>({...p,x:W*(i+1)/(roster.length+1),y:100,alive:true,score:0,dx:0,dy:1,kx:0,ky:0,seq:0,stun:0,shield:0,cooldown:0})),
-    deck,index:0,camera:0,tick:-COUNTDOWN_TICKS,revealAt:-COUNTDOWN_TICKS,gate:480,objects:[],arrivals:[],out:[],settings,over:false,winner:null};
+    deck,index:0,camera:0,tick:-COUNTDOWN_TICKS,revealAt:0,gate:720,objects:[],arrivals:[],out:[],settings,over:false,winner:null};
   addObjects(game);
   return game;
 }
 function addObjects(g){
   for(const [i,kind] of shuffle(OBJECT_KINDS).entries()){
-    const y=g.gate-(g.index===0?240:690)+(i%2)*95;
+    const y=(g.index===0?240:g.gate-690)+(i%2)*95;
     g.objects.push({id:g.index*6+i,kind,x:80+i*155,y,z:0,vx:0,vy:0,vz:0,owner:null,thrower:null});
   }
 }
@@ -66,11 +66,11 @@ export function input(g,id,message){
   p.input={x:axis(message.x),y:axis(message.y),punch:message.punch===true||p.input?.punch,action:message.action===true||p.input?.action};
   p.inputTick=g.tick;
 }
+function scrollSpeed(g){return (g.settings.speed??72)+g.index*(g.settings.accel??3);}
 export function step(g){
   if(g.over)return;
   const running=++g.tick>=0;
-  if(running)g.camera+=(g.settings.speed??72)*STEP+g.index*(g.settings.accel??3)*STEP;
-  if(g.tick<g.revealAt&&g.camera+H>=g.gate-110)g.revealAt=g.tick;
+  if(running)g.camera+=scrollSpeed(g)*STEP;
   const revealed=g.tick>=g.revealAt;
   const q=g.deck[g.index];
   const crossing=[];
@@ -172,8 +172,10 @@ export function step(g){
     alive=g.arrivals.map(id=>g.players.find(p=>p.id===id)).filter(p=>p.alive);
     if(alive.length>1)eliminate(g,alive.pop(),'last');
     if((solo?alive.length>0:alive.length>1)&&g.index+1<g.deck.length){
-      g.index++;g.gate+=GAP;g.arrivals=[];
-      g.revealAt=g.tick+REVEAL_MIN_TICKS+Math.floor(Math.random()*(REVEAL_MAX_TICKS-REVEAL_MIN_TICKS+1));
+      g.index++;g.arrivals=[];
+      const delay=REVEAL_MIN_TICKS+Math.floor(Math.random()*(REVEAL_MAX_TICKS-REVEAL_MIN_TICKS+1));
+      g.revealAt=g.tick+delay;
+      g.gate=Math.max(g.gate+GAP,g.camera+scrollSpeed(g)*delay*STEP+H+40);
       addObjects(g);return;
     }
     if(alive.length)g.winner=alive[0].id;
