@@ -37,11 +37,13 @@ function drop(g,p){
 function hit(g,p,dx,dy){
   if(p.shield>0)return false;
   drop(g,p);
+  p.throwAt=null;
   Object.assign(p,{stun:0.65,shield:1.35,kx:dx*235,ky:dy*235});
   return true;
 }
 function eliminate(g,p,reason){
   drop(g,p);
+  p.throwAt=null;
   p.alive=false;
   p.reason=reason;
   p.eliminated=g.tick;
@@ -71,6 +73,12 @@ export function step(g){
     p.stun=Math.max(0,p.stun-STEP);
     p.shield=Math.max(0,p.shield-STEP);
     p.cooldown=Math.max(0,p.cooldown-STEP);
+    if(p.throwAt===g.tick){
+      const object=drop(g,p);
+      if(object)Object.assign(object,{z:30,vx:p.throwX*540,vy:p.throwY*540,vz:105,thrower:p.id});
+      p.throwAt=null;
+    }
+    const throwing=p.pose==='throw'&&p.poseUntil>g.tick;
     const i=g.tick-p.inputTick<=10?p.input:null;
     if(i&&p.stun===0){
       const norm=Math.max(1,Math.hypot(i.x,i.y));
@@ -81,23 +89,24 @@ export function step(g){
       p.x+=i.x/norm*SPEED*STEP;
       p.y+=i.y/norm*SPEED*STEP;
       p.moving=Boolean(i.x||i.y);
-      if(i.punch&&p.cooldown===0&&g.settings.punch!==false){
+      if(i.punch&&!throwing&&p.cooldown===0&&g.settings.punch!==false){
         p.cooldown=0.7; p.pose='punch'; p.poseUntil=g.tick+6;
         for(const target of g.players){
           const dx=target.x-p.x,dy=target.y-p.y;
           if(target!==p&&target.alive&&Math.hypot(dx,dy)<48&&dx*p.dx+dy*p.dy>0)hit(g,target,p.dx,p.dy);
         }
       }
-      if(i.action&&g.settings.throwing!==false){
-        const o=drop(g,p);
+      if(i.action&&!throwing&&g.settings.throwing!==false){
+        const o=g.objects.find(o=>o.owner===p.id);
         if(o){
-          Object.assign(o,{z:30,vx:p.dx*540,vy:p.dy*540,vz:105,thrower:p.id});
           p.pose='throw';
+          p.poseUntil=g.tick+6;
+          p.throwAt=g.tick+2;
+          p.throwX=p.dx;p.throwY=p.dy;
         }else{
           const near=g.objects.find(o=>!o.owner&&o.z===0&&Math.hypot(o.x-p.x,o.y-p.y)<42);
-          if(near){near.owner=p.id;p.pose='pickup';}
+          if(near){near.owner=p.id;p.pose='pickup';p.poseUntil=g.tick+6;}
         }
-        p.poseUntil=g.tick+6;
       }
     }else p.moving=false;
     if(p.input){p.input.action=false;p.input.punch=false;}
@@ -169,6 +178,4 @@ export function step(g){
 export function snapshot(g){
   const {word,options}=g.deck[g.index];
   return {tick:g.tick,camera:g.camera,gate:g.gate,index:g.index,word,options,over:g.over,winner:g.winner,out:g.out,
-    objects:g.objects.map(({id,x,y,z,owner})=>({id,x,y,z,owner})),
-    players:g.players.map(({input,inputTick,missed,...p})=>p)};
-}
+    objects:g.objects.map(({id,x,y,z,owner})=>({id,
