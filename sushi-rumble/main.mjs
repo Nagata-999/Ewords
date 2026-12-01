@@ -110,7 +110,9 @@ function connectRoom(create){
   }
   reset();
   host=create;
-  const url=new URL('/api/rumble/room/',location.origin);
+  const origin=location.hostname==='sushitan.net'
+    ?'https://sushi-rumble.sushisushitantan.workers.dev':location.origin;
+  const url=new URL('/api/rumble/room/',origin);
   url.protocol=url.protocol==='https:'?'wss:':'ws:';
   const join={type:'join',create:host,name:$('name').value,spectate:$('spectate').checked};
   $('status').textContent='接続中…';

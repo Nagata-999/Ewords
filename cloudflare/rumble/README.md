@@ -4,7 +4,7 @@
 
 オンライン対戦のローカル確認にはこのディレクトリで `npx wrangler dev --assets ../..` を実行し、`http://localhost:8787/sushi-rumble/` を開きます。ルーム作成で表示された4桁の番号を共有し、別のブラウザーで「参加」を選んで番号を入力します。2人以上で開始できます。観戦ホストはプレイヤー枠に含まれません。
 
-Cloudflare に配置する場合は、許可するサイトのオリジンと単語レジストリ URL を設定し、このディレクトリで `npx wrangler deploy` を実行します。設定した `sushitan.net/api/rumble/*` ルートが、サイトと同じオリジンの WebSocket を Worker に接続します。ルートを設定できる権限と、ルーム用の SQLite Durable Object バインディングおよび初回マイグレーションが必要です。D1 への書き込みはありません。練習を含む静的ファイルの公開は既存サイト側で行います。
+Cloudflare に配置する場合は、許可するサイトのオリジンと単語レジストリ URL を設定し、このディレクトリで `npx wrangler deploy` を実行します。本番サイトは `sushi-rumble.sushisushitantan.workers.dev` の WebSocket に接続します。Cloudflare の GitHub ビルドではプロジェクトのルートを `cloudflare/rumble`、デプロイコマンドを `npx wrangler deploy` に設定します。ルーム用の SQLite Durable Object バインディングおよび初回マイグレーションが必要です。D1 への書き込みはありません。練習を含む静的ファイルの公開は既存サイト側で行います。
 
 対戦中はルームごとに 20 Hz で処理し、参加者ごとにフルスナップショットを送信します。対戦終了時または最後の参加者の退室時にタイマーを停止します。接続中の Durable Object の稼働時間とリクエストが費用に影響します。スナップショットの実測、対象アカウントでの見積もり、本番デプロイは未実施です。
 

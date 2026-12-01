@@ -2,7 +2,7 @@
   "name": "sushi-rumble",
   "main": "worker.mjs",
   "compatibility_date": "2025-04-01",
-  "routes": [{ "pattern": "sushitan.net/api/rumble/*", "zone_name": "sushitan.net" }],
+  "workers_dev": true,
   "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "RumbleRoom" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RumbleRoom"] }],
   "vars": {
