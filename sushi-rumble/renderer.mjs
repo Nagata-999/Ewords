@@ -1,3 +1,5 @@
+import {STEP} from './engine.mjs';
+
 const palette=['#e58855','#b78252','#e4d6bd','#ee953f','#a26b48','#eee3ca','#76ad48','#609ab2','#d3a85e','#ae745b','#8d8172','#ebbb48'];
 export function draw(canvas,s,id,now){
   const c=canvas.getContext('2d');
@@ -52,5 +54,9 @@ export function draw(canvas,s,id,now){
   }
   rect('#ad413b',0,527,960,13);
   c.fillStyle='#fff2ca';c.font='bold 11px monospace';c.textAlign='center';c.fillText('DANGER',480,538);
-  if(s.tick<0){c.font='bold 76px system-ui';c.fillText(String(Math.ceil(-s.tick/20)),480,275);}
+  if(s.tick*STEP<0.65){
+    const countdown=s.tick<0?String(Math.ceil(-s.tick*STEP)):'GO!';
+    c.font='bold 76px system-ui';c.strokeStyle='#263328';c.lineWidth=7;
+    c.strokeText(countdown,480,275);c.fillText(countdown,480,275);
+  }
 }
