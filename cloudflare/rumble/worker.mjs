@@ -1,4 +1,4 @@
-import {createGame,questions,disconnect,input,step,snapshot,STEP} from '../../sushi-rumble/engine.mjs';
+import {addWaitingPlayer,createGame,questions,disconnect,input,startWaitingGame,step,snapshot,STEP} from '../../sushi-rumble/engine.mjs';
 import {speechText} from '../../sushi-rumble/speech.mjs';
 
 export default {
@@ -30,7 +30,7 @@ export class RumbleRoom {
       if(this.game)disconnect(this.game,record.id);
       if(this.host===record.id)this.host=[...this.clients.values()].find(c=>c.ready)?.id??null;
       if(![...this.clients.values()].some(c=>c.ready)){clearInterval(this.timer);this.timer=null;this.game=null;}
-      else if(!this.game)this.lobby();
+      else if(this.game?.waiting)this.lobby();
     };
     socket.addEventListener('close',close);socket.addEventListener('error',close);
     return new Response(null,{status:101,webSocket:client});
@@ -41,6 +41,16 @@ export class RumbleRoom {
   lobby(){
     const players=[...this.clients.values()].filter(c=>c.ready&&!c.spectate).map(c=>c.name);
     for(const [socket,c] of this.clients)if(c.ready)this.send(socket,{type:'lobby',host:this.host,players});
+  }
+  openWaitingStage(){
+    const game=createGame([],[],{waiting:true});
+    this.game=game;
+    this.timer=setInterval(()=>{
+      step(game);
+      const state=snapshot(game);
+      for(const [socket,record] of this.clients)if(record.ready)this.publish(socket,record,state);
+      if(game.over){clearInterval(this.timer);this.timer=null;}
+    },STEP*1000);
   }
   async message(socket,c,data){
     const now=Date.now();
@@ -58,15 +68,18 @@ export class RumbleRoom {
         socket.close(1008,'Code in use');
         return;
       }
-      if((m.create===true)!==!this.host||(!spectate&&(active.length>=20||this.game||this.loading))){
+      if((m.create===true)!==!this.host||(!spectate&&(active.length>=20||(this.game&&!this.game.waiting)))){
         this.send(socket,{type:'error',message:'参加できるルームがありません'});socket.close(1008,'Unavailable');return;
       }
       c.ready=true;c.spectate=spectate;
       c.name=String(typeof m.name==='string'?m.name:'').normalize('NFKC').replace(/[^\p{L}\p{N} _-]/gu,'').trim().slice(0,16)||'プレイヤー';
       c.avatar=active.length;
       this.host??=c.id;
+      if(!this.game)this.openWaitingStage();
+      if(!spectate)addWaitingPlayer(this.game,{id:c.id,name:c.name,avatar:c.avatar});
       this.send(socket,{type:'joined',id:c.id});
-      if(this.game)this.publish(socket,c);else this.lobby();
+      if(this.game.waiting)this.lobby();
+      this.publish(socket,c);
       return;
     }
     if(m.type==='input'&&this.game&&!c.spectate){input(this.game,c.id,m);return;}
@@ -78,10 +91,9 @@ export class RumbleRoom {
       return;
     }
     if(m.type==='ping'){this.send(socket,{type:'pong'});return;}
-    if(m.type!=='start'||c.id!==this.host||this.game||this.loading)return;
-    const roster=[...this.clients.values()].filter(r=>r.ready&&!r.spectate);
-    if(roster.length<2)return;
-    this.loading=true;
+    const game=this.game;
+    if(m.type!=='start'||c.id!==this.host||!game?.waiting||this.loading===game||game.players.length<2)return;
+    this.loading=game;
     try{
       const response=await fetch(this.env.WORD_REGISTRY_URL);
       if(!response.ok)throw new Error('Word registry unavailable');
@@ -89,16 +101,10 @@ export class RumbleRoom {
       const data=JSON.parse(source.match(/window\.SushiWordRegistry\s*=\s*(\{.*\});/u)?.[1]??'null');
       const deck=questions(data.words);
       if(deck.length<19)throw new Error('Insufficient vocabulary');
-      if(this.host!==c.id||roster.some(p=>![...this.clients.values()].includes(p))){this.lobby();return;}
-      this.game=createGame(roster.map(({id,name,avatar})=>({id,name,avatar})),deck);
-      this.timer=setInterval(()=>{
-        step(this.game);
-        const state=snapshot(this.game);
-        for(const [socket,r] of this.clients)if(r.ready)this.publish(socket,r,state);
-        if(this.game.over){clearInterval(this.timer);this.timer=null;}
-      },STEP*1000);
+      if(this.game!==game||this.host!==c.id||game.players.length<2)return;
+      startWaitingGame(game,deck);
     }catch{this.send(socket,{type:'error',message:'単語データを読み込めませんでした'});}
-    finally{this.loading=false;}
+    finally{if(this.loading===game)this.loading=null;}
   }
   publish(socket,c,state=snapshot(this.game)){
     const feedback=this.game.players.find(p=>p.id===c.id)?.missed;
