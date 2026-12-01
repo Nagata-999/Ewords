@@ -122,9 +122,10 @@ function introduceQuestion(state){
   if(questionKey===key)return;
   questionKey=key;
   const word=$('word');
-  word.textContent=state.word;
+  word.textContent=state.word??'次の問題を待機中…';
+  word.classList.toggle('waiting',!state.word);
   questionMotion?.cancel();
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(!state.word||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const card=word.getBoundingClientRect(),stage=canvas.getBoundingClientRect();
   const x=stage.left+stage.width/2-card.left-card.width/2;
   const y=stage.top+stage.height/2-card.top-card.height/2;
@@ -141,7 +142,7 @@ function frame(now){
   $('speech').hidden=!p?.alive;
   $('stats').textContent='第 '+(state.index+1)+' 問　生存 '+state.players.filter(p=>p.alive).length+' 人'+(p?'　正解 '+p.score:'　観戦');
   if(label!==JSON.stringify(state.options)){
-    label=JSON.stringify(state.options);$('choices').style.gridTemplateColumns='repeat('+state.options.length+',minmax(0,1fr))';
+    label=JSON.stringify(state.options);$('choices').style.gridTemplateColumns='repeat('+Math.max(1,state.options.length)+',minmax(0,1fr))';
     $('choices').replaceChildren(...state.options.map((meaning,i)=>Object.assign(document.createElement('span'),{textContent:String.fromCharCode(65+i)+' '+meaning})));
   }
   introduceQuestion(state);
