@@ -1,0 +1,114 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {addWaitingPlayer,createGame,disconnect,input,startWaitingGame,step,snapshot} from './engine.mjs';
+import {createPracticeRivals} from './rivals.mjs';
+
+const deck=[{word:'run',options:['走る','歩く','座る','寝る'],answer:0}];
+const start=()=>{const g=createGame([{id:'a'},{id:'b'}],deck);g.tick=0;return g;};
+function cross(g,p,x,y=g.gate-1){
+  g.camera=g.gate-450;
+  Object.assign(p,{x,y});
+  input(g,p.id,{seq:1,x:0,y:1});
+}
+test('last correct arrival is eliminated when everyone answers correctly',()=>{
+  const g=start();
+  cross(g,g.players[0],80);cross(g,g.players[1],85,g.gate-4);step(g);
+  assert.equal(g.winner,'a');assert.equal(g.players[1].reason,'last');
+});
+test('warmup accepts movement without scrolling or answering for five seconds',()=>{
+  const g=start(),p=g.players[0];
+  g.tick=-100;
+  assert.equal(snapshot(g).word,null);
+  p.y=g.gate-1;
+  for(let seq=1;seq<=99;seq++){
+    input(g,p.id,{seq,x:1,y:1});step(g);
+  }
+  assert.equal(g.camera,0);
+  assert.equal(p.score,0);
+  assert.equal(p.alive,true);
+  assert.ok(p.x>300);
+  step(g);
+  assert.ok(g.camera>0);
+  assert.equal(snapshot(g).word,'run');
+});
+test('practice rivals submit game inputs',()=>{
+  const rivals=createPracticeRivals();
+  assert.equal(rivals.roster.length,10);
+  const g=createGame([{id:'human'},...rivals.roster],deck);
+  rivals.update(g);
+  assert.ok(g.players.slice(1).every(p=>p.seq===1));
+});
+test('waiting players can move indefinitely and keep their positions when the countdown starts',()=>{
+  const g=createGame([],[],{waiting:true});
+  addWaitingPlayer(g,{id:'first'});
+  addWaitingPlayer(g,{id:'second'});
+  const p=g.players[0],x=p.x;
+  input(g,p.id,{seq:1,x:1});
+  for(let i=0;i<130;i++)step(g);
+  assert.ok(p.x>x);
+  assert.equal(snapshot(g).countdown,null);
+  assert.equal(g.camera,0);
+  disconnect(g,'second');
+  assert.deepEqual(g.players.map(p=>p.id),['first']);
+  const position=p.x;
+  assert.equal(startWaitingGame(g,deck),true);
+  assert.equal(p.x,position);
+  assert.equal(snapshot(g).countdown,5);
+  for(let i=0;i<99;i++)step(g);
+  assert.equal(snapshot(g).countdown,1);
+  assert.equal(snapshot(g).word,null);
+  step(g);
+  assert.equal(snapshot(g).countdown,0);
+  assert.equal(snapshot(g).word,'run');
+  assert.ok(g.camera>0);
+});
+test('a throw retains the crate through windup and releases it on the third pose frame',()=>{
+  const g=start(),p=g.players[0],crate=g.objects.find(o=>o.kind==='crate');
+  p.x=crate.x;p.y=crate.y;
+  input(g,p.id,{seq:1,x:1,action:true});step(g);
+  assert.equal(crate.owner,p.id);
+  input(g,p.id,{seq:2,x:1,action:true});step(g);
+  assert.equal(p.pose,'throw');
+  assert.equal(crate.owner,p.id);
+  step(g);
+  assert.equal(crate.owner,p.id);
+  step(g);
+  assert.equal(crate.owner,null);
+  assert.equal(crate.thrower,p.id);
+  assert.ok(crate.z>0);
+});
+test('the next word and gate remain hidden until the shared reveal tick',()=>{
+  const g=createGame([{id:'a'},{id:'b'},{id:'c'}],[...deck,{...deck[0],word:'next'}]);
+  g.tick=0;
+  const firstGate=g.gate;
+  for(const [i,p] of g.players.entries())cross(g,p,80+i*30,g.gate-1-i);
+  step(g);
+  assert.equal(g.index,1);
+  assert.ok(g.gate-firstGate>=1080);
+  assert.ok(g.revealAt-g.tick>=60&&g.revealAt-g.tick<=160);
+  assert.equal(snapshot(g).word,null);
+  assert.equal(snapshot(g).gate,null);
+  assert.deepEqual(snapshot(g).options,[]);
+  while(g.tick<g.revealAt)step(g);
+  assert.equal(snapshot(g).word,'next');
+  assert.equal(snapshot(g).gate,g.gate);
+  assert.ok(g.camera+540<g.gate);
+});
+test('each section starts with six different throwable objects',()=>{
+  const state=snapshot(start());
+  assert.deepEqual(state.objects.map(o=>o.kind).sort(),['ball','barrel','bucket','chair','crate','rock']);
+});
+test('all incorrect ends without a winner and snapshots omit answers',()=>{
+  const g=start();
+  cross(g,g.players[0],300);cross(g,g.players[1],400);step(g);
+  assert.equal(g.over,true);assert.equal(g.winner,null);
+  assert.equal(g.players[0].missed.meaning,'走る');
+  const s=snapshot(g);
+  assert.equal(s.answer,undefined);assert.equal(s.players[0].missed,undefined);
+});
+test('rejects replayed input and normalizes diagonal travel',()=>{
+  const g=start(),p=g.players[0],before=[p.x,p.y];
+  input(g,p.id,{seq:1,x:1,y:1});input(g,p.id,{seq:1,x:-1,y:0});step(g);
+  assert.ok(p.x>before[0]);
+  assert.ok(Math.abs(Math.hypot(p.x-before[0],p.y-before[1])-211*0.05)<0.0001);
+});
