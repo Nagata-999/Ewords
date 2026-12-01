@@ -88,8 +88,8 @@ export function draw(canvas,s,id,now,bubbles){
     c.fillText(text,left+width/2,top+16,width-16);
   }
   drawExits(c,s,id,now);
-  if(s.tick*STEP<0.65){
-    const countdown=s.tick<0?String(Math.ceil(-s.tick*STEP)):'GO!';
+  if(s.countdown!=null){
+    const countdown=s.countdown>0?String(s.countdown):'GO!';
     c.font='bold 76px system-ui';c.strokeStyle='#263328';c.lineWidth=7;
     c.strokeText(countdown,480,375);c.fillText(countdown,480,375);
   }
