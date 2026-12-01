@@ -89,30 +89,56 @@ $('solo').onclick=()=>{
 $('room').onsubmit=e=>{
   e.preventDefault();reset();
   host=e.submitter.value==='create';
-  const code=host?crypto.randomUUID().replaceAll('-','').slice(0,6).toUpperCase():$('code').value.toUpperCase();
-  if(!code){$('status').textContent='ルームコードを入力してください';return;}
-  const url=new URL('/room/'+code,$('endpoint').value);
+  const entered=$('code').value.normalize('NFKC').trim();
+  if(!host&&!/^[0-9]{4}$/.test(entered)){
+    $('status').textContent='4桁のルームコードを入力してください';return;
+  }
+  const url=new URL($('endpoint').value);
   if(url.protocol!=='https:'&&!(url.protocol==='http:'&&['localhost','127.0.0.1'].includes(url.hostname))){
     $('status').textContent='HTTPS の Worker URL を入力してください';return;
   }
   url.protocol=url.protocol==='https:'?'wss:':'ws:';
-  const socket=new WebSocket(url);ws=socket;
+  const join={type:'join',create:host,name:$('name').value,spectate:$('spectate').checked};
   $('status').textContent='接続中…';
-  socket.onopen=()=>socket.send(JSON.stringify({type:'join',create:host,name:$('name').value,spectate:$('spectate').checked}));
-  socket.onclose=()=>{$('status').textContent='切断されました';clearInterval(timer);$('start').hidden=true;};
-  socket.onmessage=e=>{
-    const m=JSON.parse(e.data);
-    if(m.type==='error')$('status').textContent=m.message;
-    if(m.type==='joined'){id=m.id;$('code').value=code;}
-    if(m.type==='lobby'){
-      $('status').textContent='ルーム '+code+' · '+m.players.join('、');
-      $('start').hidden=m.host!==id;
-      $('start').disabled=m.players.length<2;
+  const tried=new Set();
+  function connect(){
+    let code=entered;
+    if(join.create){
+      do{code=String(1000+crypto.getRandomValues(new Uint32Array(1))[0]%9000);}
+      while(tried.has(code));
+      tried.add(code);
     }
-    if(m.type==='state'){state=m.state;show();}
-    if(m.type==='speech')showSpeech(m.id,m.text);
-  };
-  timer=setInterval(()=>{if(state&&!state.over&&socket.readyState===1)socket.send(JSON.stringify(controls()));},STEP*1000);
+    url.pathname='/room/'+code;url.search='';url.hash='';
+    const socket=new WebSocket(url);ws=socket;
+    let rejected=false;
+    socket.onopen=()=>socket.send(JSON.stringify(join));
+    socket.onclose=()=>{
+      if(ws!==socket)return;
+      if(!rejected)$('status').textContent='接続が切れました';
+      clearInterval(timer);$('start').hidden=true;
+    };
+    socket.onmessage=e=>{
+      if(ws!==socket)return;
+      const m=JSON.parse(e.data);
+      if(m.type==='error'&&m.code==='code_in_use'&&join.create){
+        if(tried.size<8){connect();return;}
+        rejected=true;
+        $('status').textContent='空いている番号を取得できませんでした。作成をやり直してください';
+        return;
+      }
+      if(m.type==='error'){rejected=true;$('status').textContent=m.message;}
+      if(m.type==='joined'){id=m.id;$('code').value=code;}
+      if(m.type==='lobby'){
+        $('status').textContent='ルーム '+code+' · '+m.players.join('、');
+        $('start').hidden=m.host!==id;
+        $('start').disabled=m.players.length<2;
+      }
+      if(m.type==='state'){state=m.state;show();}
+      if(m.type==='speech')showSpeech(m.id,m.text);
+    };
+  }
+  connect();
+  timer=setInterval(()=>{if(state&&!state.over&&ws?.readyState===WebSocket.OPEN)ws.send(JSON.stringify(controls()));},STEP*1000);
 };
 $('start').onclick=()=>ws?.send(JSON.stringify({type:'start'}));
 let label='',questionKey=null,questionMotion;
@@ -122,7 +148,7 @@ function introduceQuestion(state){
   if(questionKey===key)return;
   questionKey=key;
   const word=$('word');
-  word.textContent=state.word??'次の問題を待機中…';
+  word.textContent=state.word??(state.tick<0?'スタート待ち':'次の問題を待機中…');
   word.classList.toggle('waiting',!state.word);
   questionMotion?.cancel();
   if(!state.word||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
