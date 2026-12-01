@@ -1,5 +1,25 @@
+import {STEP} from './engine.mjs';
+
 const frames=new Map();
 let avatar=null;
+let lastFrame=null;
+
+function loadFrame(direction,action,frame,moving){
+  const key=[direction,action,frame,moving].join(':');
+  if(!frames.has(key)){
+    const time=action==='throw'?frame*STEP:moving
+      ?(avatar.renderStyle==='pixel'?(frame+0.01)/7:frame*Math.PI/(2*7.8)):frame*0.1;
+    const pixel=avatar.renderStyle==='pixel';
+    const svg=window.SushiAvatarV2.render(avatar,{direction,action,time,moving})
+      .replace('<svg ',pixel?'<svg width="48" height="64" ':'<svg width="160" height="204" ');
+    const image=new Image();
+    image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+    frames.set(key,image);
+  }
+  return frames.get(key);
+}
+
+export function hasLocalAvatar(){return avatar!==null;}
 
 export function refreshLocalAvatar(){
   let saved=null;
@@ -7,6 +27,17 @@ export function refreshLocalAvatar(){
   if(JSON.stringify(saved)===JSON.stringify(avatar))return;
   avatar=saved;
   frames.clear();
+  lastFrame=null;
+  if(avatar){
+    for(const direction of ['front','back','left','right']){
+      loadFrame(direction,'idle',0,false);
+      loadFrame(direction,'carry',0,false);
+      for(let frame=0;frame<4;frame++){
+        loadFrame(direction,'walk',frame,true);
+        loadFrame(direction,'carry',frame,true);
+      }
+    }
+  }
 }
 
 export function localAvatarFrame(player,state,carrying,now,endElapsed){
@@ -29,16 +60,12 @@ export function localAvatarFrame(player,state,carrying,now,endElapsed){
     action='carry';
   }
   const moving=action==='walk'||(action==='carry'&&player.moving);
-  const key=[direction,action,frame,moving].join(':');
-  if(!frames.has(key)){
-    const time=frame*(action==='throw'?STEP:action==='walk'||action==='carry'?1/7:0.1);
-    const svg=window.SushiAvatarV2.render(avatar,{direction,action,time,moving});
-    const image=new Image();
-    image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
-    frames.set(key,image);
+  const image=loadFrame(direction,action,frame,moving);
+  if(image.complete&&image.naturalWidth)lastFrame=image;
+  if(!lastFrame){
+    const idle=loadFrame(direction,'idle',0,false);
+    if(idle.complete&&idle.naturalWidth)lastFrame=idle;
   }
-  const image=frames.get(key);
-  return image.complete&&image.naturalWidth?image:null;
+  return lastFrame;
 }
-import {STEP} from './engine.mjs';
 
