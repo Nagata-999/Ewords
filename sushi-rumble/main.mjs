@@ -1,4 +1,4 @@
-import {createGame,questions,input,step,snapshot,STEP} from './engine.mjs';
+import {createGame,questions,input,startWaitingGame,step,snapshot,STEP} from './engine.mjs';
 import {draw,resetExits,exitReasons} from './renderer.mjs';
 import {createPracticeRivals} from './rivals.mjs';
 import {refreshLocalAvatar} from './local-avatar.mjs';
@@ -76,7 +76,8 @@ $('solo').onclick=()=>{
   const deck=questions(window.SushiWordRegistry?.words??[]);
   if(!deck.length){$('status').textContent='単語を読み込めませんでした';return;}
   const rivals=createPracticeRivals();
-  game=createGame([{id,name:'練習',avatar:0},...rivals.roster],deck);
+  game=createGame([{id,name:'練習',avatar:0},...rivals.roster],deck,{waiting:true});
+  $('start').hidden=false;$('start').disabled=false;
   show();
   timer=setInterval(()=>{
     input(game,id,controls());
@@ -133,22 +134,30 @@ $('room').onsubmit=e=>{
         $('start').hidden=m.host!==id;
         $('start').disabled=m.players.length<2;
       }
-      if(m.type==='state'){state=m.state;show();}
+      if(m.type==='state'){
+        state=m.state;
+        if(!state.waiting)$('start').hidden=true;
+        show();
+      }
       if(m.type==='speech')showSpeech(m.id,m.text);
     };
   }
   connect();
   timer=setInterval(()=>{if(state&&!state.over&&ws?.readyState===WebSocket.OPEN)ws.send(JSON.stringify(controls()));},STEP*1000);
 };
-$('start').onclick=()=>ws?.send(JSON.stringify({type:'start'}));
+$('start').onclick=()=>{
+  if(game){
+    if(startWaitingGame(game))$('start').hidden=true;
+  }else if(ws?.readyState===WebSocket.OPEN)ws.send(JSON.stringify({type:'start'}));
+};
 let label='',questionKey=null,questionMotion;
 const canvas=document.querySelector('canvas');
 function introduceQuestion(state){
-  const key=state.index+':'+state.word;
+  const key=state.waiting+':'+(state.countdown>0)+':'+state.index+':'+state.word;
   if(questionKey===key)return;
   questionKey=key;
   const word=$('word');
-  word.textContent=state.word??(state.tick<0?'スタート待ち':'次の問題を待機中…');
+  word.textContent=state.word??(state.waiting?'操作練習':state.countdown>0?'まもなくスタート':'次の問題を待機中…');
   word.classList.toggle('waiting',!state.word);
   questionMotion?.cancel();
   if(!state.word||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -166,7 +175,8 @@ function frame(now){
   if(!state||$('play').hidden)return;
   const p=state.players.find(p=>p.id===id);
   $('speech').hidden=!p?.alive;
-  $('stats').textContent='第 '+(state.index+1)+' 問　生存 '+state.players.filter(p=>p.alive).length+' 人'+(p?'　正解 '+p.score:'　観戦');
+  $('stats').textContent=state.waiting?'参加 '+state.players.length+' 人'+(p?'':'　観戦')
+    :'第 '+(state.index+1)+' 問　生存 '+state.players.filter(p=>p.alive).length+' 人'+(p?'　正解 '+p.score:'　観戦');
   if(label!==JSON.stringify(state.options)){
     label=JSON.stringify(state.options);$('choices').style.gridTemplateColumns='repeat('+Math.max(1,state.options.length)+',minmax(0,1fr))';
     $('choices').replaceChildren(...state.options.map((meaning,i)=>Object.assign(document.createElement('span'),{textContent:String.fromCharCode(65+i)+' '+meaning})));
