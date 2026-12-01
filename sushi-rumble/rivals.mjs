@@ -14,14 +14,14 @@ export function createPracticeRivals(){
       for(const bot of bots){
         const player=game.players.find(p=>p.id===bot.id);
         if(!player.alive)continue;
-        const revealed=game.tick>=game.revealAt;
+        const revealed=!game.waiting&&game.tick>=game.revealAt;
         if(revealed&&bot.question!==game.index){
           const width=W/question.options.length;
           const lane=Math.random()<0.88?question.answer:Math.floor(Math.random()*question.options.length);
           bot.gateX=width*(lane+between(0.2,0.8));
           bot.question=game.index;
         }
-        const warmup=game.tick<0;
+        const warmup=game.waiting||game.tick<game.startAt;
         const distance=game.gate-player.y;
         const approach=revealed&&!warmup&&player.answered!==game.index&&distance<280;
         const reconsider=game.tick>=bot.next;
