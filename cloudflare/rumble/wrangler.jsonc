@@ -5,7 +5,7 @@
   "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "RumbleRoom" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RumbleRoom"] }],
   "vars": {
-    "ALLOWED_ORIGINS": "https://sushitan.net,http://localhost:8000",
+    "ALLOWED_ORIGINS": "https://sushitan.net,http://localhost:8000,http://127.0.0.1:8765",
     "WORD_REGISTRY_URL": "https://sushitan.net/shared/word-registry.js"
   }
 }
