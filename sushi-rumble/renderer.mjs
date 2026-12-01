@@ -1,4 +1,5 @@
 import {STEP} from './engine.mjs';
+import {localAvatarFrame} from './local-avatar.mjs';
 
 const palette=['#e58855','#b78252','#e4d6bd','#ee953f','#a26b48','#eee3ca','#76ad48','#609ab2','#d3a85e','#ae745b','#8d8172','#ebbb48'];
 export function draw(canvas,s,id,now){
@@ -24,7 +25,12 @@ export function draw(canvas,s,id,now){
     const stride=p.moving?Math.round(Math.sin(now/62)*4):0;
     const side=Math.abs(p.dx)>0.7?Math.sign(p.dx):0;
     const lift=p.alive?0:(s.tick-p.eliminated)*4;
+    const avatar=p.id===id?localAvatarFrame(p,now):null;
     rect('#725c42',x-15,y+1,30,5);
+    if(avatar){
+      c.imageSmoothingEnabled=false;
+      c.drawImage(avatar,Math.round(x-19),Math.round(y-49-lift),38,49);
+    }else{
     rect('#293334',x-11,y-7-lift+stride,8,9);
     rect('#293334',x+3,y-7-lift-stride,8,9);
     rect('#324244',x-15,y-29-lift,30,22);
@@ -39,11 +45,13 @@ export function draw(canvas,s,id,now){
       rect('#213534',x-7+side*4,y-23-lift,3,4);
       rect('#213534',x+4+side*4,y-23-lift,3,4);
     }
+    }
     if(p.poseUntil>s.tick&&p.pose==='punch')rect(color,x+p.dx*19-6,y-p.dy*15-19,12,8);
     if(p.stun>0||!p.alive)rect('#ffe764',x+Math.sin(now/75)*16,y-37-lift,6,6);
     c.textAlign='center';c.font='bold 12px system-ui';c.strokeStyle='#243332';c.lineWidth=3;
     const name=(p.id===id?'▼ ':'')+p.name;
-    c.strokeText(name,x,y-38-lift);c.fillStyle='#fff9d9';c.fillText(name,x,y-38-lift);
+    const nameY=y-(avatar?51:38)-lift;
+    c.strokeText(name,x,nameY);c.fillStyle='#fff9d9';c.fillText(name,x,nameY);
   }
   for(const o of s.objects){
     const y=Y(o.y);
