@@ -2,7 +2,10 @@ import {STEP} from './engine.mjs';
 import {localAvatarFrame} from './local-avatar.mjs';
 
 const palette=['#e58855','#b78252','#e4d6bd','#ee953f','#a26b48','#eee3ca','#76ad48','#609ab2','#d3a85e','#ae745b','#8d8172','#ebbb48'];
+let endState,endAt;
 export function draw(canvas,s,id,now){
+  if(s.over&&endState!==s){endState=s;endAt=now;}
+  const endElapsed=s.over?(now-endAt)/1000:0;
   const c=canvas.getContext('2d');
   const Y=y=>540-y+s.camera;
   const rect=(color,x,y,w,h)=>{c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h);};
@@ -20,16 +23,18 @@ export function draw(canvas,s,id,now){
     c.fillStyle='#fff3c4';c.textAlign='center';c.font='bold 20px monospace';c.fillText(String.fromCharCode(65+i),x+width/2,y+5);
   });
   for(const p of [...s.players].sort((a,b)=>b.y-a.y)){
-    if(!p.alive&&s.tick-p.eliminated>12)continue;
+    if(!p.alive&&s.tick-p.eliminated>12&&!(s.over&&p.id===id))continue;
     const x=p.x,y=Y(p.y),color=palette[p.avatar%palette.length]??palette[0];
     const stride=p.moving?Math.round(Math.sin(now/62)*4):0;
     const side=Math.abs(p.dx)>0.7?Math.sign(p.dx):0;
-    const lift=p.alive?0:(s.tick-p.eliminated)*4;
-    const avatar=p.id===id?localAvatarFrame(p,now):null;
+    const lift=p.alive?0:Math.max(0,Math.min(48,(s.tick-p.eliminated+endElapsed/STEP)*4));
+    const carried=s.objects.find(o=>o.owner===p.id);
+    const avatar=p.id===id?localAvatarFrame(p,s,Boolean(carried),now,endElapsed):null;
+    const actorLift=s.over&&!p.alive&&avatar?Math.max(0,lift-endElapsed*90):lift;
     rect('#725c42',x-15,y+1,30,5);
     if(avatar){
       c.imageSmoothingEnabled=false;
-      c.drawImage(avatar,Math.round(x-19),Math.round(y-49-lift),38,49);
+      c.drawImage(avatar,Math.round(x-19),Math.round(y-49-actorLift),38,49);
     }else{
     rect('#293334',x-11,y-7-lift+stride,8,9);
     rect('#293334',x+3,y-7-lift-stride,8,9);
@@ -50,15 +55,18 @@ export function draw(canvas,s,id,now){
     if(p.stun>0||!p.alive)rect('#ffe764',x+Math.sin(now/75)*16,y-37-lift,6,6);
     c.textAlign='center';c.font='bold 12px system-ui';c.strokeStyle='#243332';c.lineWidth=3;
     const name=(p.id===id?'▼ ':'')+p.name;
-    const nameY=y-(avatar?51:38)-lift;
+    const nameY=y-(avatar?51:38)-actorLift;
     c.strokeText(name,x,nameY);c.fillStyle='#fff9d9';c.fillText(name,x,nameY);
   }
   for(const o of s.objects){
-    const y=Y(o.y);
+    const owner=o.owner===id?s.players.find(p=>p.id===id):null;
+    const side=owner&&Math.abs(owner.dx)>Math.abs(owner.dy);
+    const x=o.x+(side?Math.sign(owner.dx)*12:0);
+    const y=Y(o.y)+(owner?13:0);
     if(!o.owner)rect('#766147',o.x-9,y,18,4);
-    rect('#704625',o.x-11,y-o.z-14,22,18);
-    rect('#d69a46',o.x-8,y-o.z-12,16,13);
-    rect('#a06734',o.x-2,y-o.z-12,4,13);
+    rect('#704625',x-11,y-o.z-14,22,18);
+    rect('#d69a46',x-8,y-o.z-12,16,13);
+    rect('#a06734',x-2,y-o.z-12,4,13);
   }
   rect('#ad413b',0,527,960,13);
   c.fillStyle='#fff2ca';c.font='bold 11px monospace';c.textAlign='center';c.fillText('DANGER',480,538);
