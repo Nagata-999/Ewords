@@ -2,6 +2,7 @@ import {createGame,questions,input,step,snapshot,STEP} from './engine.mjs';
 import {draw,resetExits,exitReasons} from './renderer.mjs';
 import {createPracticeRivals} from './rivals.mjs';
 import {refreshLocalAvatar} from './local-avatar.mjs';
+import {speechText,SPEECH_LIMIT} from './speech.mjs';
 const $=id=>document.getElementById(id);
 const local='practice';
 let game,state,ws,id,seq=0,attack=false,action=false,stick=null,timer,host=false;
@@ -9,12 +10,17 @@ for(const event of ['storage','sushi-avatar-changed','sushi-profile-synced','foc
   addEventListener(event,refreshLocalAvatar);
 }
 const keys=new Set();
-const bindings=['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','z','x'];
+const bubbles=new Map();
+const speechField=$('speech-text');
+speechField.maxLength=SPEECH_LIMIT;
+speechField.addEventListener('focus',()=>{keys.clear();attack=false;action=false;});
+speechField.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing)speechField.blur();});
+const bindings=['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','p','o'];
 addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
-  if($('play').hidden||!bindings.includes(k)||e.target.matches('input,button'))return;
+  if($('play').hidden||e.isComposing||!bindings.includes(k)||e.target.matches('input,textarea,[contenteditable]'))return;
   e.preventDefault();keys.add(k);
-  if(!e.repeat){attack||=k==='z';action||=k==='x';}
+  if(!e.repeat){attack||=k==='p';action||=k==='o';}
 });
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 addEventListener('blur',()=>{keys.clear();stick=null;attack=false;action=false;});
@@ -40,6 +46,8 @@ function show(){
 }
 function reset(){
   resetExits();
+  bubbles.clear();
+  speechField.value='';
   questionKey=null;
   questionMotion?.cancel();
   clearInterval(timer);
@@ -49,6 +57,20 @@ function reset(){
   $('status').textContent='';$('result').textContent='';
 }
 $('back').onclick=reset;
+function showSpeech(playerId,value){
+  const text=speechText(value);
+  if(text)bubbles.set(playerId,{text,until:performance.now()+3500});
+}
+$('speech').onsubmit=e=>{
+  e.preventDefault();
+  const text=speechText(speechField.value);
+  if(!text||!state?.players.some(p=>p.id===id&&p.alive))return;
+  if(game)showSpeech(id,text);
+  else if(ws?.readyState===WebSocket.OPEN)ws.send(JSON.stringify({type:'speech',text}));
+  else return;
+  speechField.value='';
+  speechField.blur();
+};
 $('solo').onclick=()=>{
   reset();id=local;
   const deck=questions(window.SushiWordRegistry?.words??[]);
@@ -88,6 +110,7 @@ $('room').onsubmit=e=>{
       $('start').disabled=m.players.length<2;
     }
     if(m.type==='state'){state=m.state;show();}
+    if(m.type==='speech')showSpeech(m.id,m.text);
   };
   timer=setInterval(()=>{if(state&&!state.over&&socket.readyState===1)socket.send(JSON.stringify(controls()));},STEP*1000);
 };
@@ -115,13 +138,14 @@ function frame(now){
   requestAnimationFrame(frame);
   if(!state||$('play').hidden)return;
   const p=state.players.find(p=>p.id===id);
+  $('speech').hidden=!p?.alive;
   $('stats').textContent='第 '+(state.index+1)+' 問　生存 '+state.players.filter(p=>p.alive).length+' 人'+(p?'　正解 '+p.score:'　観戦');
   if(label!==JSON.stringify(state.options)){
     label=JSON.stringify(state.options);$('choices').style.gridTemplateColumns='repeat('+state.options.length+',minmax(0,1fr))';
     $('choices').replaceChildren(...state.options.map((meaning,i)=>Object.assign(document.createElement('span'),{textContent:String.fromCharCode(65+i)+' '+meaning})));
   }
   introduceQuestion(state);
-  draw(canvas,state,id,now);
+  draw(canvas,state,id,now,bubbles);
   const winner=state.players.find(p=>p.id===state.winner);
   const ranking=[...(winner?[winner.id]:[]),...state.out.slice().reverse()].map((id,i)=>{const p=state.players.find(p=>p.id===id);return (i+1)+'位 '+p.name+'（'+p.score+'問正解）';});
   const reason=exitReasons[p?.reason];
