@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SUSHI RUMBLE | すし単</title><link rel="stylesheet" href="./style.css"></head>
-<body><main><header><a href="/">← すし単</a><h1>SUSHI RUMBLE</h1><span id="status" role="status"></span></header>
+<body><main><header><a href="/">← すし単</a><h1>SUSHI RUMBLE</h1><div id="room-ticket" hidden>ルームコード <strong id="room-number"></strong></div><span id="status" role="status"></span></header>
 <section id="lobby"><h2>すし乱闘</h2><p>英単語の意味を選んで、正解のゲートへ走ろう。</p><button id="solo">1人で練習</button>
-<form id="room"><label>名前 <input id="name" maxlength="16" required value="プレイヤー"></label><label>Worker URL <input id="endpoint" type="url" placeholder="https://…" required></label><label>ルームコード <input id="code" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4桁"></label><label><input type="checkbox" id="spectate"> 観戦</label><button name="mode" value="create">ルーム作成</button><button name="mode" value="join">参加</button></form>
+<form id="room"><label>名前 <input id="name" maxlength="16" required value="プレイヤー"></label><label><input type="checkbox" id="spectate"> 観戦</label><button type="button" id="create-room">ルーム作成</button><button type="button" id="join-toggle" aria-expanded="false" aria-controls="join-fields">参加</button><div id="join-fields" hidden><label>ルームコード <input id="code" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4桁"></label><button type="submit">入室</button></div></form>
 </section>
 <section id="play" hidden><div id="hud"><strong id="word"></strong><span id="stats"></span><button id="start" hidden>スタート</button></div><div id="choices"></div><canvas width="960" height="540" aria-label="対戦ステージ"></canvas><div id="touch"><div id="stick" aria-label="移動"><span>✥</span></div><div><button id="attack">パンチ</button><button id="action">拾う / 投げる</button></div></div>
 <p>移動 WASD / 矢印キー　パンチ P　拾う・投げる O</p>
