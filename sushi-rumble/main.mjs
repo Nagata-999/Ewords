@@ -1,5 +1,5 @@
 import {createGame,questions,input,startWaitingGame,step,snapshot,STEP,W,H} from './engine.mjs';
-import {draw,resetExits,exitReasons} from './renderer.mjs';
+import {draw,resetExits,exitReasons} from './renderer.mjs?v=portrait-1';
 import {createPracticeRivals} from './rivals.mjs';
 import {refreshLocalAvatar} from './local-avatar.mjs';
 import {speechText,SPEECH_LIMIT} from './speech.mjs';
