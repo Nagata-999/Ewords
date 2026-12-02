@@ -1,8 +1,8 @@
 import {STEP,H} from './engine.mjs';
 import {hasLocalAvatar,localAvatarFrame} from './local-avatar.mjs';
-import {drawExits} from './elimination-effects.mjs';
+import {drawExits} from './elimination-effects.mjs?v=portrait-1';
 import {drawObject} from './object-art.mjs';
-export {resetExits,exitReasons} from './elimination-effects.mjs';
+export {resetExits,exitReasons} from './elimination-effects.mjs?v=portrait-1';
 
 const palette=['#e58855','#b78252','#e4d6bd','#ee953f','#a26b48','#eee3ca','#76ad48','#609ab2','#d3a85e','#ae745b','#8d8172','#ebbb48'];
 let endState,endAt;
