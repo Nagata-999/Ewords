@@ -8,15 +8,16 @@ export const exitReasons={
 const events=new Map();
 export function resetExits(){events.clear();}
 
-export function drawExits(c,state,id,now){
+export function drawExits(c,state,id,now,screenY,height,scale){
   for(const p of state.players){
     if(!p.alive&&!events.has(p.id)){
-      events.set(p.id,{player:p,at:now,y:Math.min(484,Math.max(64,540-p.y+state.camera))});
+      events.set(p.id,{player:p,at:now,worldOffset:p.y-state.camera});
     }
   }
-  for(const {player:p,at,y} of events.values()){
+  for(const {player:p,at,worldOffset} of events.values()){
     const age=(now-at)/1000;
     if(age>=2)continue;
+    const y=Math.min(height-56,Math.max(64,screenY(worldOffset+state.camera)));
     const {label,color,kind}=exitReasons[p.reason]??{label:'Out',color:'#fff3cd',kind:5};
     const variant=kind===1&&p.avatar%2===0?5:kind;
     c.save();
@@ -44,14 +45,14 @@ export function drawExits(c,state,id,now){
     const own=p.id===id;
     const row=own?0:1+(Number(p.avatar)||0)%3;
     const top=Math.max(8,y-70-row*26-Math.min(age*18,20));
-    c.font=own?'900 21px system-ui':'800 15px system-ui';
+    c.font=(own?'900 '+21*scale:'800 '+15*scale)+'px system-ui';
     const caption=own?label:p.name+' · '+label;
     const width=c.measureText(caption).width+22;
     const center=Math.max(width/2+4,Math.min(956-width/2,p.x));
-    c.fillStyle='#232c2c';c.fillRect(center-width/2,top,width,25);
+    c.fillStyle='#232c2c';c.fillRect(center-width/2,top,width,25*scale);
     c.fillStyle=color;c.fillRect(center-width/2,top,width,2);
     c.textAlign='center';c.textBaseline='middle';
-    c.fillText(caption,center,top+13);
+    c.fillText(caption,center,top+13*scale);
     c.restore();
   }
 }
