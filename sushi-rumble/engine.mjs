@@ -2,6 +2,7 @@ export const W = 960, H = 540, STEP = 0.05;
 const SPEED = 211, GAP = 1080, COUNTDOWN_TICKS = 5 / STEP;
 const REVEAL_MIN_TICKS = 3 / STEP, REVEAL_MAX_TICKS = 8 / STEP;
 const OBJECT_KINDS = ['crate','rock','ball','barrel','bucket','chair'];
+const PUSH_RADIUS = 48;
 const clamp = (n,a,b) => Math.max(a, Math.min(b,n));
 const shuffle = rows => {
   const result = [...rows];
@@ -100,6 +101,7 @@ export function step(g){
   const crossing=[];
   for(const p of g.players){
     if(!p.alive)continue;
+    if(p.pushWave&&g.tick-p.pushWave.tick>=9)delete p.pushWave;
     const before=p.y, oldX=p.x;
     p.stun=Math.max(0,p.stun-STEP);
     p.shield=Math.max(0,p.shield-STEP);
@@ -122,9 +124,10 @@ export function step(g){
       p.moving=Boolean(i.x||i.y);
       if(i.punch&&!throwing&&p.cooldown===0&&g.settings.punch!==false){
         p.cooldown=0.7; p.pose='punch'; p.poseUntil=g.tick+6;
+        p.pushWave={x:p.x,y:p.y,dx:p.dx,dy:p.dy,tick:g.tick,radius:PUSH_RADIUS};
         for(const target of g.players){
           const dx=target.x-p.x,dy=target.y-p.y;
-          if(target!==p&&target.alive&&Math.hypot(dx,dy)<48&&dx*p.dx+dy*p.dy>0)hit(g,target,p.dx,p.dy);
+          if(target!==p&&target.alive&&Math.hypot(dx,dy)<PUSH_RADIUS&&dx*p.dx+dy*p.dy>0)hit(g,target,p.dx,p.dy);
         }
       }
       if(i.action&&!throwing&&g.settings.throwing!==false){

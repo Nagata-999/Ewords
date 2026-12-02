@@ -20,6 +20,7 @@ function loadFrame(direction,action,frame,moving){
 }
 
 export function hasLocalAvatar(){return avatar!==null;}
+export function hasSushiSlash(){return avatar?.hand==='reward-sushigiri';}
 
 export function refreshLocalAvatar(){
   let saved=null;

@@ -84,7 +84,7 @@ export class RumbleRoom {
       c.avatar=active.length;
       this.host??=c.id;
       if(!this.game)this.openWaitingStage(npcCount);
-      if(!spectate)addWaitingPlayer(this.game,{id:c.id,name:c.name,avatar:c.avatar});
+      if(!spectate)addWaitingPlayer(this.game,{id:c.id,name:c.name,avatar:c.avatar,slash:m.slash===true});
       this.send(socket,{type:'joined',id:c.id});
       if(this.game.waiting)this.lobby();
       this.publish(socket,c);
