@@ -1,5 +1,5 @@
 import {createGame,questions,input,startWaitingGame,step,snapshot,STEP,W,H} from './engine.mjs';
-import {draw,resetExits,exitReasons} from './renderer.mjs?v=portrait-1';
+import {draw,resetExits,exitReasons} from './renderer.mjs?v=winner-1';
 import {createPracticeRivals} from './rivals.mjs';
 import {refreshLocalAvatar} from './local-avatar.mjs';
 import {speechText,SPEECH_LIMIT} from './speech.mjs';
@@ -195,14 +195,14 @@ function resizeStage(){
 new ResizeObserver(resizeStage).observe(canvas);
 portrait.addEventListener('change',resizeStage);
 function introduceQuestion(state){
-  const key=state.waiting+':'+(state.countdown>0)+':'+state.index+':'+state.word;
+  const key=state.over+':'+state.waiting+':'+(state.countdown>0)+':'+state.index+':'+state.word;
   if(questionKey===key)return;
   questionKey=key;
   const word=$('word');
-  word.textContent=state.word??(state.waiting?'操作練習':state.countdown>0?'まもなくスタート':'次の問題を待機中…');
-  word.classList.toggle('waiting',!state.word);
+  word.textContent=state.over?'試合終了':state.word??(state.waiting?'操作練習':state.countdown>0?'まもなくスタート':'次の問題を待機中…');
+  word.classList.toggle('waiting',state.over||!state.word);
   questionMotion?.cancel();
-  if(!state.word||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(state.over||!state.word||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const card=word.getBoundingClientRect(),stage=canvas.getBoundingClientRect();
   const x=stage.left+stage.width/2-card.left-card.width/2;
   const y=stage.top+stage.height/2-card.top-card.height/2;
@@ -219,10 +219,11 @@ function frame(now){
   $('speech').hidden=!p?.alive;
   $('stats').textContent=state.waiting?'参加 '+state.players.length+' 人'+(p?'':'　観戦')
     :'第 '+(state.index+1)+' 問　生存 '+state.players.filter(p=>p.alive).length+' 人'+(p?'　正解 '+p.score:'　観戦');
-  if(label!==JSON.stringify(state.options)){
-    label=JSON.stringify(state.options);
-    $('choices').style.setProperty('--choice-count',String(Math.max(1,state.options.length)));
-    $('choices').replaceChildren(...state.options.map((meaning,i)=>{
+  const options=state.over?[]:state.options;
+  if(label!==JSON.stringify(options)){
+    label=JSON.stringify(options);
+    $('choices').style.setProperty('--choice-count',String(Math.max(1,options.length)));
+    $('choices').replaceChildren(...options.map((meaning,i)=>{
       const choice=document.createElement('div'),letter=document.createElement('b');
       letter.textContent=String.fromCharCode(65+i);
       choice.append(letter,document.createTextNode(meaning));
