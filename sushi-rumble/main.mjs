@@ -1,7 +1,7 @@
-import {createGame,questions,input,startWaitingGame,step,snapshot,STEP,W,H} from './engine.mjs';
-import {draw,resetExits,exitReasons} from './renderer.mjs?v=winner-1';
+import {createGame,questions,input,startWaitingGame,step,snapshot,STEP,W,H} from './engine.mjs?v=push-1';
+import {draw,resetExits,exitReasons} from './renderer.mjs?v=push-1';
 import {createPracticeRivals} from './rivals.mjs';
-import {refreshLocalAvatar} from './local-avatar.mjs';
+import {refreshLocalAvatar,hasSushiSlash} from './local-avatar.mjs?v=push-1';
 import {speechText,SPEECH_LIMIT} from './speech.mjs';
 import {createBgm} from './bgm.mjs';
 const $=id=>document.getElementById(id);
@@ -88,7 +88,8 @@ $('solo').onclick=()=>{
   const deck=questions(window.SushiWordRegistry?.words??[]);
   if(!deck.length){$('status').textContent='単語を読み込めませんでした';return;}
   const rivals=createPracticeRivals();
-  game=createGame([{id,name:'練習',avatar:0},...rivals.roster],deck,{waiting:true});
+  refreshLocalAvatar();
+  game=createGame([{id,name:'練習',avatar:0,slash:hasSushiSlash()},...rivals.roster],deck,{waiting:true});
   $('start').hidden=false;$('start').disabled=false;
   show();
   timer=setInterval(()=>{
@@ -124,7 +125,8 @@ function connectRoom(create){
     ?'https://sushi-rumble.sushisushitantan.workers.dev':location.origin;
   const url=new URL('/api/rumble/room/',origin);
   url.protocol=url.protocol==='https:'?'wss:':'ws:';
-  const join={type:'join',create:host,name:$('name').value,spectate:$('spectate').checked};
+  refreshLocalAvatar();
+  const join={type:'join',create:host,name:$('name').value,spectate:$('spectate').checked,slash:hasSushiSlash()};
   if(host)join.npcCount=$('npc-count').valueAsNumber;
   $('status').textContent='接続中…';
   const tried=new Set();
