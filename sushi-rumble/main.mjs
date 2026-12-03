@@ -1,5 +1,5 @@
-import {createGame,questions,input,startWaitingGame,step,snapshot,STEP,W,H} from './engine.mjs?v=push-2';
-import {draw,resetExits,exitReasons} from './renderer.mjs?v=push-2';
+import {createGame,questions,input,startWaitingGame,step,snapshot,STEP,W,H} from './engine.mjs?v=slash-1';
+import {draw,resetExits,exitReasons} from './renderer.mjs?v=slash-1';
 import {createPracticeRivals} from './rivals.mjs';
 import {refreshLocalAvatar,hasSushiSlash} from './local-avatar.mjs?v=push-1';
 import {speechText,SPEECH_LIMIT} from './speech.mjs';
