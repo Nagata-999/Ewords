@@ -128,6 +128,9 @@ test('rejects replayed input and normalizes diagonal travel',()=>{
 
 test('the train warns first, then eliminates only players in its path',()=>{
   const g=start(),[a,b]=g.players;
+  step(g);
+  assert.equal(snapshot(g).train,null);
+  g.trackY=360;g.tracks.push(360);
   Object.assign(a,{x:100,y:360});Object.assign(b,{x:100,y:305});
   step(g);
   assert.equal(snapshot(g).train.x,null);
