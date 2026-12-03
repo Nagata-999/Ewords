@@ -3,6 +3,7 @@ export const exitReasons={
   wrong:{label:'Wrong Gate',detail:'不正解のゲート',color:'#ff9083',kind:1},
   timeout:{label:'Time Up',detail:'制限時間内にゲートへ未到達',color:'#ffe9bc',kind:2},
   danger:{label:'Left Behind',detail:'スクロールに取り残された',color:'#8ee2ed',kind:3},
+  train:{label:'Train Hit',detail:'列車に接触して失格',color:'#ffc878',kind:1},
   disconnect:{label:'Disconnected',detail:'接続が切れた',color:'#d6c4ff',kind:4}
 };
 const events=new Map();
