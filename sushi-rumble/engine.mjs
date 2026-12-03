@@ -48,7 +48,7 @@ export function createGame(roster,deck,settings={}){
   if(!settings.waiting&&(!roster.length||!deck.length))throw new Error('Players and questions required');
   const waiting=settings.waiting===true;
   const game={players:roster.map((p,i)=>spawn(p,W*(i+1)/(roster.length+1))),
-    deck,index:0,camera:0,tick:waiting?0:-COUNTDOWN_TICKS,startAt:0,waiting,revealAt:0,gate:720,trackY:360,train:null,objects:[],arrivals:[],out:[],settings,over:false,winner:null};
+    deck,index:0,camera:0,tick:waiting?0:-COUNTDOWN_TICKS,startAt:0,waiting,revealAt:0,gate:720,tracks:[],trackY:null,train:null,objects:[],arrivals:[],out:[],settings,over:false,winner:null};
   addObjects(game);
   return game;
 }
@@ -115,7 +115,7 @@ export function step(g){
   g.tick++;
   const running=!g.waiting&&g.tick>=g.startAt;
   if(running)g.camera+=scrollSpeed(g)*STEP;
-  if(running&&!g.train&&g.camera+420>=g.trackY){
+  if(running&&g.trackY!==null&&!g.train&&g.camera+420>=g.trackY){
     g.train={y:g.trackY,at:g.tick,direction:g.index%2===0?1:-1};
   }
   const trainAge=g.train?g.tick-g.train.at:0;
@@ -227,8 +227,10 @@ export function step(g){
     alive=g.arrivals.map(id=>g.players.find(p=>p.id===id)).filter(p=>p.alive);
     if(alive.length>1)eliminate(g,alive.pop(),'last');
     if((solo?alive.length>0:alive.length>1)&&g.index+1<g.deck.length){
-      g.trackY=g.gate+330;g.train=null;
       g.index++;g.arrivals=[];
+      g.trackY=(g.index+1)%3===0?g.gate+330:null;
+      g.train=null;
+      if(g.trackY!==null)g.tracks.push(g.trackY);
       const delay=REVEAL_MIN_TICKS+Math.floor(Math.random()*(REVEAL_MAX_TICKS-REVEAL_MIN_TICKS+1));
       g.revealAt=g.tick+delay;
       g.gate=Math.max(g.gate+GAP,g.camera+scrollSpeed(g)*delay*STEP+H+40);
@@ -250,7 +252,7 @@ export function snapshot(g){
   const age=g.train?g.tick-g.train.at:Infinity;
   const train=age<TRAIN_WARNING+TRAIN_TICKS?{y:g.train.y,direction:g.train.direction,length:TRAIN_LENGTH,
     x:age>=TRAIN_WARNING?trainX(g.train,g.tick):null}:null;
-  return {tick:g.tick,train,countdown,waiting:g.waiting,camera:g.camera,gate:revealed?g.gate:null,index:g.index,word,options,over:g.over,winner:g.winner,out:g.out,
+  return {tick:g.tick,train,tracks:g.tracks.filter(y=>y>=g.camera-30&&y<=g.camera+H+30),countdown,waiting:g.waiting,camera:g.camera,gate:revealed?g.gate:null,index:g.index,word,options,over:g.over,winner:g.winner,out:g.out,
     objects:g.objects.map(({id,kind,x,y,z,owner,vx,vy})=>({id,kind,x,y,z,owner,airborne:z>0&&!owner&&Math.hypot(vx,vy)>1})),
     players:g.players.map(({input,inputTick,missed,...p})=>p)};
 }
