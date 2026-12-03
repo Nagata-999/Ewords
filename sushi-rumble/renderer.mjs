@@ -54,7 +54,7 @@ function drawPushWave(c,wave,slash,tick,Y,verticalScale){
     c.lineWidth=6;c.strokeStyle='#85edff';c.stroke();
     c.lineWidth=2;c.strokeStyle='#fff';c.stroke();
   }else{
-    const edge=radius*(.72+.28*age);
+    const edge=radius;
     c.beginPath();c.moveTo(0,0);c.arc(0,0,edge,-Math.PI/2,Math.PI/2);c.closePath();
     c.fillStyle='#ffe88b45';c.fill();
     c.beginPath();c.arc(0,0,edge,-Math.PI/2,Math.PI/2);
