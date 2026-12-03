@@ -125,3 +125,14 @@ test('rejects replayed input and normalizes diagonal travel',()=>{
   assert.ok(p.x>before[0]);
   assert.ok(Math.abs(Math.hypot(p.x-before[0],p.y-before[1])-211*0.05)<0.0001);
 });
+
+test('the train warns first, then eliminates only players in its path',()=>{
+  const g=start(),[a,b]=g.players;
+  Object.assign(a,{x:100,y:360});Object.assign(b,{x:100,y:305});
+  step(g);
+  assert.equal(snapshot(g).train.x,null);
+  assert.equal(a.alive,true);
+  while(g.tick<45&&!g.over)step(g);
+  assert.equal(a.reason,'train');
+  assert.equal(g.winner,b.id);
+});
