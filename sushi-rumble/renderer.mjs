@@ -106,16 +106,21 @@ export function draw(canvas,s,id,now,bubbles){
     c.fillStyle='#fff3c4';c.textAlign='center';c.font='bold '+(20*scale)+'px monospace';c.fillText(String.fromCharCode(65+i),x+width/2,y+5*scale);
   });
   }
-  if(!winner&&s.train){
-    const {x,y:trackY,length,direction}=s.train;
+  if(!winner)for(const trackY of s.tracks??[]){
+    const train=s.train?.y===trackY?s.train:null;
     const y=Y(trackY),h=17*height/H;
-    rect(x===null&&s.tick%8<4?'#d78240':'#5d4946',0,y-h,960,2*h);
+    rect('#5d4946',0,y-h,960,2*h);
     for(let rail=0;rail<960;rail+=27)rect('#473936',rail,y-h-3,9,2*h+6);
     rect('#e1d3b4',0,y-h+3,960,3);rect('#e1d3b4',0,y+h-5,960,3);
-    if(x===null){
-      c.textAlign='center';c.fillStyle='#fff2bd';c.font='900 29px system-ui';
-      c.strokeStyle='#46312b';c.lineWidth=6;c.strokeText('⚠ 列車が来る！',480,y-h-12);c.fillText('⚠ 列車が来る！',480,y-h-12);
-    }else{
+    const approaching=train?.x===null;
+    const red=!!train&&(!approaching||s.tick%8<4);
+    for(const signalX of [32,480,928]){
+      rect('#252b35',signalX-18,y-h-32,36,27);
+      rect(red?'#ff5a4d':'#603633',signalX-13,y-h-27,10,15);
+      rect(!train?'#78e5a4':'#294739',signalX+3,y-h-27,10,15);
+    }
+    if(train&&train.x!==null){
+      const {x,length,direction}=train;
       rect('#252b35',x,y-h-5,length,2*h+10);rect('#b94943',x+4,y-h,length-8,2*h);
       for(let window=18;window<length-15;window+=30)rect('#dbedf0',x+window,y-h+5,18,h*.8);
       rect('#ffe28b',x+(direction===1?length-13:4),y+3,9,7);
