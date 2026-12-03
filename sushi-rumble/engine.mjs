@@ -3,6 +3,25 @@ const SPEED = 211, GAP = 1080, COUNTDOWN_TICKS = 5 / STEP;
 const REVEAL_MIN_TICKS = 3 / STEP, REVEAL_MAX_TICKS = 8 / STEP;
 const OBJECT_KINDS = ['crate','rock','ball','barrel','bucket','chair'];
 const PUSH_RADIUS = 68;
+const TRAIN_WARNING = 32, TRAIN_TICKS = 26, TRAIN_LENGTH = 210;
+
+function trainX(train,tick){
+  const progress=(tick-train.at-TRAIN_WARNING)/TRAIN_TICKS;
+  const x=-TRAIN_LENGTH+(W+TRAIN_LENGTH)*progress;
+  return train.direction===1?x:W-x-TRAIN_LENGTH;
+}
+
+function hitsTrain(train,tick,x0,y0,x1,y1){
+  const relativeX=x0-trainX(train,tick-1), relativeY=y0-train.y;
+  const dx=x1-trainX(train,tick)-relativeX, dy=y1-train.y-relativeY;
+  let entry=0,exit=1;
+  for(const [position,velocity,low,high] of [[relativeX,dx,-10,TRAIN_LENGTH+10],[relativeY,dy,-25,25]]){
+    if(!velocity){if(position<low||position>high)return false;continue;}
+    const a=(low-position)/velocity,b=(high-position)/velocity;
+    entry=Math.max(entry,Math.min(a,b));exit=Math.min(exit,Math.max(a,b));
+  }
+  return entry<=exit;
+}
 const clamp = (n,a,b) => Math.max(a, Math.min(b,n));
 const shuffle = rows => {
   const result = [...rows];
@@ -29,7 +48,7 @@ export function createGame(roster,deck,settings={}){
   if(!settings.waiting&&(!roster.length||!deck.length))throw new Error('Players and questions required');
   const waiting=settings.waiting===true;
   const game={players:roster.map((p,i)=>spawn(p,W*(i+1)/(roster.length+1))),
-    deck,index:0,camera:0,tick:waiting?0:-COUNTDOWN_TICKS,startAt:0,waiting,revealAt:0,gate:720,objects:[],arrivals:[],out:[],settings,over:false,winner:null};
+    deck,index:0,camera:0,tick:waiting?0:-COUNTDOWN_TICKS,startAt:0,waiting,revealAt:0,gate:720,trackY:360,train:null,objects:[],arrivals:[],out:[],settings,over:false,winner:null};
   addObjects(game);
   return game;
 }
@@ -96,6 +115,11 @@ export function step(g){
   g.tick++;
   const running=!g.waiting&&g.tick>=g.startAt;
   if(running)g.camera+=scrollSpeed(g)*STEP;
+  if(running&&!g.train&&g.camera+420>=g.trackY){
+    g.train={y:g.trackY,at:g.tick,direction:g.index%2===0?1:-1};
+  }
+  const trainAge=g.train?g.tick-g.train.at:0;
+  const movingTrain=g.train&&trainAge>=TRAIN_WARNING&&trainAge<TRAIN_WARNING+TRAIN_TICKS;
   const revealed=g.tick>=g.revealAt;
   const q=g.deck[g.index];
   const crossing=[];
@@ -151,6 +175,7 @@ export function step(g){
       p.y=clamp(p.y,18,g.gate-18);
       continue;
     }
+    if(movingTrain&&hitsTrain(g.train,g.tick,oldX,before,p.x,p.y)){eliminate(g,p,'train');continue;}
     if(p.y<g.camera+12){eliminate(g,p,'danger');continue;}
     if(revealed&&before<g.gate&&p.y>=g.gate&&p.answered!==g.index){
       const t=(g.gate-before)/(p.y-before);
@@ -202,6 +227,7 @@ export function step(g){
     alive=g.arrivals.map(id=>g.players.find(p=>p.id===id)).filter(p=>p.alive);
     if(alive.length>1)eliminate(g,alive.pop(),'last');
     if((solo?alive.length>0:alive.length>1)&&g.index+1<g.deck.length){
+      g.trackY=g.gate+330;g.train=null;
       g.index++;g.arrivals=[];
       const delay=REVEAL_MIN_TICKS+Math.floor(Math.random()*(REVEAL_MAX_TICKS-REVEAL_MIN_TICKS+1));
       g.revealAt=g.tick+delay;
@@ -221,7 +247,10 @@ export function snapshot(g){
   const elapsed=(g.tick-g.startAt)*STEP;
   const countdown=!g.waiting&&elapsed<0.65?Math.max(0,Math.ceil(-elapsed)):null;
   const {word,options}=revealed?g.deck[g.index]:{word:null,options:[]};
-  return {tick:g.tick,countdown,waiting:g.waiting,camera:g.camera,gate:revealed?g.gate:null,index:g.index,word,options,over:g.over,winner:g.winner,out:g.out,
+  const age=g.train?g.tick-g.train.at:Infinity;
+  const train=age<TRAIN_WARNING+TRAIN_TICKS?{y:g.train.y,direction:g.train.direction,length:TRAIN_LENGTH,
+    x:age>=TRAIN_WARNING?trainX(g.train,g.tick):null}:null;
+  return {tick:g.tick,train,countdown,waiting:g.waiting,camera:g.camera,gate:revealed?g.gate:null,index:g.index,word,options,over:g.over,winner:g.winner,out:g.out,
     objects:g.objects.map(({id,kind,x,y,z,owner,vx,vy})=>({id,kind,x,y,z,owner,airborne:z>0&&!owner&&Math.hypot(vx,vy)>1})),
     players:g.players.map(({input,inputTick,missed,...p})=>p)};
 }
