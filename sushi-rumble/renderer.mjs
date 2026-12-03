@@ -38,18 +38,17 @@ function drawWinnerTitle(c,winner,height){
 
 function drawPushWave(c,wave,slash,tick,Y,verticalScale){
   if(!wave)return;
-  const age=(tick-wave.tick)/9;
+  const age=(tick-wave.tick)/(slash?16:9);
   if(age>=1)return;
   const radius=wave.radius;
   const angle=Math.atan2(-wave.dy,wave.dx);
   c.save();c.translate(wave.x,Y(wave.y));c.scale(1,verticalScale);c.rotate(angle);
-  c.globalAlpha=(1-age)*.95;
+  c.globalAlpha=slash?Math.min(.95,(1-age)*2.5):(1-age)*.95;
   c.lineCap='round';
   if(slash){
-    const travel=radius*(.27+.73*age);
-    const span=radius*(.49+.15*age);
-    c.beginPath();c.moveTo(travel-14,-span);
-    c.quadraticCurveTo(travel+10,0,travel-14,span);
+    const travel=radius*(.18+1.42*age);
+    const arcRadius=radius*.48;
+    c.beginPath();c.arc(travel,0,arcRadius,-Math.PI/2,Math.PI/2);
     c.lineWidth=11;c.strokeStyle='#1d5276';c.stroke();
     c.lineWidth=6;c.strokeStyle='#85edff';c.stroke();
     c.lineWidth=2;c.strokeStyle='#fff';c.stroke();
