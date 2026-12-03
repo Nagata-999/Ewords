@@ -102,11 +102,11 @@ test('a push reports its origin and direction and uses the same reach with the a
   for(const slash of [false,true]){
     const g=start(),[attacker,target]=g.players;
     Object.assign(attacker,{x:300,y:100,dx:1,dy:0,slash});
-    Object.assign(target,{x:340,y:100});
+    Object.assign(target,{x:366,y:100});
     input(g,attacker.id,{seq:1,punch:true});
     step(g);
     assert.equal(target.stun>0,true);
-    assert.deepEqual(snapshot(g).players[0].pushWave,{x:300,y:100,dx:1,dy:0,tick:g.tick,radius:48});
+    assert.deepEqual(snapshot(g).players[0].pushWave,{x:300,y:100,dx:1,dy:0,tick:g.tick,radius:68});
     for(let i=0;i<9;i++)step(g);
     assert.equal(snapshot(g).players[0].pushWave,undefined);
   }

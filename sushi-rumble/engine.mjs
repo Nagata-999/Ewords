@@ -2,7 +2,7 @@ export const W = 960, H = 540, STEP = 0.05;
 const SPEED = 211, GAP = 1080, COUNTDOWN_TICKS = 5 / STEP;
 const REVEAL_MIN_TICKS = 3 / STEP, REVEAL_MAX_TICKS = 8 / STEP;
 const OBJECT_KINDS = ['crate','rock','ball','barrel','bucket','chair'];
-const PUSH_RADIUS = 48;
+const PUSH_RADIUS = 68;
 const clamp = (n,a,b) => Math.max(a, Math.min(b,n));
 const shuffle = rows => {
   const result = [...rows];
