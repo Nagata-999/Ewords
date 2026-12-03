@@ -125,7 +125,7 @@ export function step(g){
   const crossing=[];
   for(const p of g.players){
     if(!p.alive)continue;
-    if(p.pushWave&&g.tick-p.pushWave.tick>=9)delete p.pushWave;
+    if(p.pushWave&&g.tick-p.pushWave.tick>=(p.slash?16:9))delete p.pushWave;
     const before=p.y, oldX=p.x;
     p.stun=Math.max(0,p.stun-STEP);
     p.shield=Math.max(0,p.shield-STEP);
