@@ -1,7 +1,8 @@
 import {STEP,H} from './engine.mjs';
 import {hasLocalAvatar,localAvatarFrame} from './local-avatar.mjs?v=push-1';
 import {drawExits} from './elimination-effects.mjs?v=train-1';
-import {drawObject} from './object-art.mjs';
+import {drawStage} from './stage-art.mjs?v=stage-art-1';
+import {drawObject} from './object-art.mjs?v=stage-art-1';
 export {resetExits,exitReasons} from './elimination-effects.mjs?v=train-1';
 
 const palette=['#e58855','#b78252','#e4d6bd','#ee953f','#a26b48','#eee3ca','#76ad48','#609ab2','#d3a85e','#ae745b','#8d8172','#ebbb48'];
@@ -92,17 +93,15 @@ export function draw(canvas,s,id,now,bubbles){
   const rect=(color,x,y,w,h)=>{c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h);};
   if(winner)drawWinnerBackdrop(c,height,reducedMotion.matches?null:Math.min(endElapsed,8));
   else{
-  rect('#78a45d',0,0,960,height);
-  rect('#c5a373',36,0,888,height);
-  for(let y=Math.floor(s.camera/32)*32;y<s.camera+H+35;y+=32){
-    for(let x=48;x<920;x+=32)rect((x+y)%64?'#d2b17c':'#ccaa77',x,Y(y),22,2);
-    rect('#365f3e',12,Y(y),10,4);rect('#365f3e',939,Y(y),10,4);
-  }
+  drawStage(rect,s.camera,height,Y);
   const width=960/Math.max(1,s.options.length);
   s.options.forEach((_,i)=>{
     const y=Y(s.gate),x=i*width;
-    rect(i%2?'#446c81':'#4e7754',x,y-15*scale,width-3,28*scale);
-    rect('#fff3c4',x+4,y-15*scale,4,35*scale);
+    rect('#324641',x+3,y-18*scale,width-6,39*scale);
+    rect(i%2?'#37677e':'#39705a',x+7,y-14*scale,width-14,28*scale);
+    rect('#d7c594',x+9,y-17*scale,width-18,3*scale);
+    rect('#b89961',x+7,y-11*scale,6,29*scale);
+    rect('#b89961',x+width-13,y-11*scale,6,29*scale);
     c.fillStyle='#fff3c4';c.textAlign='center';c.font='bold '+(20*scale)+'px monospace';c.fillText(String.fromCharCode(65+i),x+width/2,y+5*scale);
   });
   }
@@ -122,7 +121,14 @@ export function draw(canvas,s,id,now,bubbles){
     if(train&&train.x!==null){
       const {x,length,direction}=train;
       rect('#252b35',x,y-h-5,length,2*h+10);rect('#b94943',x+4,y-h,length-8,2*h);
-      for(let window=18;window<length-15;window+=30)rect('#dbedf0',x+window,y-h+5,18,h*.8);
+      rect('#f28c70',x+6,y-h+1,length-12,3);
+      rect('#753b3d',x+4,y+h-5,length-8,5);
+      rect('#f0bd77',x+7,y+3,length-14,3);
+      for(let window=18;window<length-15;window+=30){
+        rect('#382f38',x+window-2,y-h+4,22,h*.8+3);
+        rect('#a3c9ce',x+window,y-h+5,18,h*.8);
+        rect('#e0f0e9',x+window+1,y-h+6,12,2);
+      }
       rect('#ffe28b',x+(direction===1?length-13:4),y+3,9,7);
     }
   }
@@ -191,7 +197,10 @@ export function draw(canvas,s,id,now,bubbles){
     const ground=Y(o.y),y=ground+(owner?13:0);
     c.save();
     if(scale!==1){c.translate(o.x,ground);c.scale(scale,scale);c.translate(-o.x,-ground);}
-    if(!o.owner)rect('#766147',o.x-9,y,18,4);
+    if(!o.owner){
+      rect('#5a46334d',o.x-13,y-1,26,5);
+      rect('#49372b4d',o.x-8,y,16,3);
+    }
     drawObject(c,o,x,y,now);
     c.restore();
   }
