@@ -106,8 +106,8 @@ test('the next word is shown before its choices and gate',()=>{
 });
 test('each section starts with two of each throwable object',()=>{
   const state=snapshot(start());
-  assert.deepEqual(state.objects.map(o=>o.kind).sort(),['ball','barrel','bucket','chair','crate','rock'].flatMap(kind=>[kind,kind]));
-  assert.equal(new Set(state.objects.map(o=>o.id)).size,12);
+  assert.deepEqual(state.objects.map(o=>o.kind).sort(),['ball','barrel','bucket','chair','crate','dumbbell','rock'].flatMap(kind=>[kind,kind]));
+  assert.equal(new Set(state.objects.map(o=>o.id)).size,14);
 });
 test('only the player with Sushi Slash equipped can push with the attack key',()=>{
   for(const slash of [false,true]){
@@ -161,4 +161,14 @@ test('players push apart while eliminated players do not block movement',()=>{
   assert.ok(Math.hypot(a.x-b.x,a.y-b.y)>=26);
   assert.equal(c.x,280);
   assert.equal(c.y,200);
+});
+
+test('a landed dumbbell hit stuns longer than a ball hit',()=>{
+  for(const [kind,duration] of [['ball',.4],['dumbbell',4]]){
+    const g=start(),[thrower,target]=g.players;
+    Object.assign(target,{x:350,y:140});
+    g.objects.push({id:999,kind,x:330,y:140,z:20,vx:400,vy:0,vz:0,owner:null,thrower:thrower.id});
+    step(g);
+    assert.equal(target.stun,duration);
+  }
 });
