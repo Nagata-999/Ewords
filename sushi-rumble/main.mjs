@@ -1,4 +1,4 @@
-import {createGame,questions,input,startWaitingGame,step,snapshot,STEP,W,H} from './engine.mjs?v=choices-1';
+import {createGame,questions,input,startWaitingGame,step,snapshot,STEP,W,H} from './engine.mjs?v=choices-2';
 import {draw,resetExits,exitReasons} from './renderer.mjs?v=choices-1';
 import {createPracticeRivals} from './rivals.mjs?v=choices-1';
 import {refreshLocalAvatar,hasSushiSlash} from './local-avatar.mjs?v=push-1';
