@@ -31,6 +31,8 @@ test('warmup accepts movement without scrolling or answering for five seconds',(
   step(g);
   assert.ok(g.camera>0);
   assert.equal(snapshot(g).word,'run');
+  assert.ok(g.choicesAt-g.revealAt>=100&&g.choicesAt-g.revealAt<=200);
+  assert.deepEqual(snapshot(g).options,[]);
 });
 test('practice rivals submit game inputs',()=>{
   const rivals=createPracticeRivals();
@@ -95,8 +97,9 @@ test('the next word is shown before its choices and gate',()=>{
   assert.equal(snapshot(g).word,'next');
   assert.deepEqual(snapshot(g).options,[]);
   assert.equal(snapshot(g).gate,null);
-  assert.equal(g.choicesAt-g.tick,30);
-  for(let i=0;i<30;i++)step(g);
+  const delay=g.choicesAt-g.tick;
+  assert.ok(delay>=100&&delay<=200);
+  for(let i=0;i<delay;i++)step(g);
   assert.deepEqual(snapshot(g).options,deck[0].options);
   assert.equal(snapshot(g).gate,g.gate);
   assert.ok(g.camera+540<g.gate);
