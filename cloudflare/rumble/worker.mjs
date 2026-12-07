@@ -1,4 +1,4 @@
-import {addWaitingPlayer,createGame,questions,disconnect,input,startWaitingGame,step,snapshot,STEP} from '../../sushi-rumble/engine.mjs';
+import {addWaitingPlayer,createGame,questions,disconnect,input,startWaitingGame,step,snapshot,STEP,tossFromSideline} from '../../sushi-rumble/engine.mjs';
 import {speechText} from '../../sushi-rumble/speech.mjs';
 import {createPracticeRivals} from '../../sushi-rumble/rivals.mjs';
 
@@ -91,6 +91,7 @@ export class RumbleRoom {
       return;
     }
     if(m.type==='input'&&this.game&&!c.spectate){input(this.game,c.id,m);return;}
+    if(m.type==='toss'){tossFromSideline(this.game,c.id,m.kind,m.x,m.y);return;}
     if(m.type==='speech'){
       const text=speechText(m.text);
       if(!text||now-(c.lastSpeech??0)<900||!this.game?.players.some(p=>p.id===c.id&&p.alive))return;
