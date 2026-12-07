@@ -1,5 +1,5 @@
-import {createGame,questions,input,startWaitingGame,step,snapshot,STEP,W,H} from './engine.mjs?v=choices-2';
-import {draw,resetExits,exitReasons} from './renderer.mjs?v=choices-1';
+import {createGame,questions,input,startWaitingGame,step,snapshot,STEP,W,H,tossFromSideline} from './engine.mjs?v=sideline-1';
+import {draw,resetExits,exitReasons} from './renderer.mjs?v=sideline-1';
 import {createPracticeRivals} from './rivals.mjs?v=choices-1';
 import {refreshLocalAvatar,hasSushiSlash} from './local-avatar.mjs?v=push-1';
 import {speechText,SPEECH_LIMIT} from './speech.mjs';
@@ -188,6 +188,20 @@ $('start').onclick=()=>{
 };
 let label='',questionKey=null,questionMotion;
 const canvas=document.querySelector('canvas');
+const tossPanel=$('sideline-toss');
+canvas.addEventListener('pointerdown',event=>{
+  if(tossPanel.hidden||!state||state.over)return;
+  const bounds=canvas.getBoundingClientRect(), ratio=W/H;
+  const portraitCanvas=canvas.height>H;
+  const width=portraitCanvas?bounds.width:Math.min(bounds.width,bounds.height*ratio);
+  const height=portraitCanvas?bounds.height:width/ratio;
+  const x=(event.clientX-bounds.left-(bounds.width-width)/2)/width*W;
+  const y=state.camera+H-(event.clientY-bounds.top-(bounds.height-height)/2)/height*H;
+  if(x<0||x>W||y<state.camera||y>state.camera+H)return;
+  const kind=$('sideline-item').value;
+  if(game)tossFromSideline(game,id,kind,x,y);
+  else if(ws?.readyState===WebSocket.OPEN)ws.send(JSON.stringify({type:'toss',kind,x,y}));
+});
 const portrait=matchMedia('(max-width:600px) and (orientation:portrait)');
 function resizeStage(){
   if(!canvas.clientWidth)return;
@@ -219,6 +233,7 @@ function frame(now){
   if(!state||$('play').hidden)return;
   const p=state.players.find(p=>p.id===id);
   $('speech').hidden=!p?.alive;
+  tossPanel.hidden=!p||p.alive||state.over;
   $('stats').textContent=state.waiting?'参加 '+state.players.length+' 人'+(p?'':'　観戦')
     :'第 '+(state.index+1)+' 問　生存 '+state.players.filter(p=>p.alive).length+' 人'+(p?'　正解 '+p.score:'　観戦');
   const options=state.over?[]:state.options;
