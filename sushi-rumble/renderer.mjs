@@ -96,7 +96,7 @@ export function draw(canvas,s,id,now,bubbles){
   drawStage(rect,s.camera,height,Y);
   const width=960/Math.max(1,s.options.length);
   s.options.forEach((_,i)=>{
-    const y=Y(s.gate),x=i*width;
+    const y=Math.max(20*scale,Y(s.gate)),x=i*width;
     rect('#324641',x+3,y-18*scale,width-6,39*scale);
     rect(i%2?'#37677e':'#39705a',x+7,y-14*scale,width-14,28*scale);
     rect('#d7c594',x+9,y-17*scale,width-18,3*scale);
