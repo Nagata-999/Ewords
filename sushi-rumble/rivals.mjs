@@ -33,13 +33,11 @@ export function createPracticeRivals(count=10){
         }
         const dx=(approach?bot.gateX:bot.x)-player.x;
         const dy=approach?(Math.abs(dx)<23?100:Math.max(0,distance-28)):bot.y-player.y;
-        const nearby=game.players.some(p=>p!==player&&p.alive&&Math.hypot(p.x-player.x,p.y-player.y)<52);
         input(game,bot.id,{
           seq:player.seq+1,
           x:Math.max(-1,Math.min(1,dx/28)),
           y:Math.max(-1,Math.min(1,dy/28)),
-          punch:reconsider&&Math.random()<(nearby?0.62:0.12),
-          action:reconsider&&Math.random()<0.23
+          action:reconsider&&Math.random()<0.42
         });
       }
     }
