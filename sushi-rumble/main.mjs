@@ -1,4 +1,4 @@
-import {createGame,questions,input,startWaitingGame,step,snapshot,STEP,W,H} from './engine.mjs?v=rail-signal-1';
+import {createGame,questions,input,startWaitingGame,step,snapshot,STEP,W,H} from './engine.mjs?v=train-stun-1';
 import {draw,resetExits,exitReasons} from './renderer.mjs?v=stage-art-1';
 import {createPracticeRivals} from './rivals.mjs';
 import {refreshLocalAvatar,hasSushiSlash} from './local-avatar.mjs?v=push-1';
