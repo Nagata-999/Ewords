@@ -2,7 +2,7 @@ import {STEP,H} from './engine.mjs';
 import {hasLocalAvatar,localAvatarFrame} from './local-avatar.mjs?v=push-1';
 import {drawExits} from './elimination-effects.mjs?v=train-1';
 import {drawStage} from './stage-art.mjs?v=stage-art-1';
-import {drawObject} from './object-art.mjs?v=stage-art-1';
+import {drawObject} from './object-art.mjs?v=sideline-1';
 export {resetExits,exitReasons} from './elimination-effects.mjs?v=train-1';
 
 const palette=['#e58855','#b78252','#e4d6bd','#ee953f','#a26b48','#eee3ca','#76ad48','#609ab2','#d3a85e','#ae745b','#8d8172','#ebbb48'];
