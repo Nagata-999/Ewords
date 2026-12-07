@@ -1,5 +1,5 @@
 {
-  "version": "0.2",
+  "version": "0.3",
   "game_title": "す界し",
   "design_rule": "2–5 questions per historical theme; move from fact → meaning → cause/effect → connection.",
   "question_types": [
@@ -361,10 +361,970 @@
           "explanation_en": "In Medina, Muhammad became the leader of an organized Muslim community. The Islamic calendar later used the Hijra as its starting point.",
           "explanation_ja": "メディナでイスラーム共同体が政治的・宗教的なまとまりを持ったため大きな転換点となった。イスラーム暦もヒジュラを起点とする。",
           "q_ja": "ヒジュラが歴史上の転換点となったのはなぜか？"
+        },
+        {
+          "type": "WHY",
+          "difficulty": 2,
+          "q": "Why did western Arabian trade routes become more important in the sixth and seventh centuries?",
+          "q_ja": "6〜7世紀にアラビア半島西部の交易路が重要になった背景は？",
+          "choices": [
+            "Conflict between the Byzantine and Sasanian empires",
+            "The Mongol conquest of Baghdad",
+            "The discovery of the Americas",
+            "The fall of the Ottoman Empire"
+          ],
+          "answer": 0,
+          "explanation_en": "Long wars between Byzantium and Sasanian Persia disrupted parts of older trade networks.",
+          "explanation_ja": "ビザンツ帝国とササン朝の抗争が従来の交易路を不安定にし、アラビア方面の交易の重要性を高めた。"
+        },
+        {
+          "type": "WHO",
+          "difficulty": 1,
+          "q": "Which tribe did Muhammad belong to?",
+          "q_ja": "ムハンマドが属していた部族は？",
+          "choices": [
+            "Quraysh",
+            "Umayyad",
+            "Berbers",
+            "Mongols"
+          ],
+          "answer": 0,
+          "explanation_en": "Muhammad belonged to the Quraysh tribe of Mecca.",
+          "explanation_ja": "ムハンマドはメッカのクライシュ族出身。"
+        },
+        {
+          "type": "WHEN",
+          "difficulty": 1,
+          "q": "Around what year did Muhammad begin receiving revelations?",
+          "q_ja": "ムハンマドが啓示を受け始めたのは何年頃？",
+          "choices": [
+            "Around 610",
+            "Around 496",
+            "Around 750",
+            "Around 800"
+          ],
+          "answer": 0,
+          "explanation_en": "Muslims traditionally date Muhammad's first revelations to around 610.",
+          "explanation_ja": "ムハンマドが唯一神の啓示を受け始めたのは610年頃とされる。"
+        },
+        {
+          "type": "WHAT",
+          "difficulty": 1,
+          "q": "What is the sacred scripture of Islam called?",
+          "q_ja": "イスラーム教の聖典は何と呼ばれる？",
+          "choices": [
+            "The Qur'an",
+            "The Vedas",
+            "The Tripitaka",
+            "The Analects"
+          ],
+          "answer": 0,
+          "explanation_en": "The Qur'an is Islam's sacred scripture.",
+          "explanation_ja": "『クルアーン（コーラン）』がイスラーム教の聖典。"
+        },
+        {
+          "type": "WHEN",
+          "difficulty": 2,
+          "q": "Which event took place in 630?",
+          "q_ja": "630年に起こった出来事は？",
+          "choices": [
+            "Muhammad's conquest of Mecca",
+            "The foundation of the Abbasid dynasty",
+            "The Battle of Tours",
+            "Charlemagne's coronation"
+          ],
+          "answer": 0,
+          "explanation_en": "Muhammad and his followers took control of Mecca in 630.",
+          "explanation_ja": "630年にムハンマドはメッカを征服し、カアバの偶像を取り除いた。アラビア半島の統一は632年頃まで進んだ。"
+        },
+        {
+          "type": "CONCEPT",
+          "difficulty": 2,
+          "q": "What was the Kaaba in Mecca?",
+          "q_ja": "メッカのカアバとは何か？",
+          "choices": [
+            "A sacred shrine that became the focus of Muslim pilgrimage",
+            "The first Abbasid capital",
+            "A Byzantine military fort",
+            "A Frankish royal palace"
+          ],
+          "answer": 0,
+          "explanation_en": "The Kaaba is the sanctuary at the center of the Sacred Mosque in Mecca.",
+          "explanation_ja": "カアバはメッカの聖所で、イスラームの巡礼（ハッジ）の中心となる。"
         }
       ],
       "category": "medieval",
       "big_picture_ja": "ムハンマドの布教 → ヒジュラ → メディナの共同体 → ムハンマド死後の拡大"
+    },
+    {
+      "id": "rashidun",
+      "title": "The Rightly Guided Caliphs",
+      "era": "Medieval West Asia",
+      "big_picture": "Muhammad dies in 632 → four caliphs → conquests of Byzantine and Sasanian territories → disputes over succession",
+      "big_picture_ja": "632年ムハンマド死去 → 4人の正統カリフ → ビザンツ・ササン朝領への拡大 → 後継者問題",
+      "questions": [
+        {
+          "type": "WHAT",
+          "difficulty": 1,
+          "q": "What title was used for the successors who led the Muslim community after Muhammad?",
+          "q_ja": "ムハンマドの死後、イスラーム共同体の指導者が用いた称号は？",
+          "choices": [
+            "Caliph",
+            "Sultan",
+            "Pope",
+            "Shogun"
+          ],
+          "answer": 0,
+          "explanation_en": "Caliph means a successor or deputy in the leadership of the Muslim community.",
+          "explanation_ja": "カリフはムハンマドの後継者として共同体を指導した。"
+        },
+        {
+          "type": "WHO",
+          "difficulty": 1,
+          "q": "Who was the first of the four Rightly Guided Caliphs?",
+          "q_ja": "初代正統カリフは誰か？",
+          "choices": [
+            "Abu Bakr",
+            "Ali",
+            "Mu'awiya",
+            "Al-Mansur"
+          ],
+          "answer": 0,
+          "explanation_en": "Abu Bakr became the first caliph in 632.",
+          "explanation_ja": "632年にアブー＝バクルが初代カリフとなった。"
+        },
+        {
+          "type": "ORDER",
+          "difficulty": 2,
+          "q": "Which is the correct order of the four Rightly Guided Caliphs?",
+          "q_ja": "正統カリフ4人の順序として正しいものは？",
+          "choices": [
+            "Abu Bakr → Umar → Uthman → Ali",
+            "Ali → Uthman → Umar → Abu Bakr",
+            "Umar → Abu Bakr → Ali → Uthman",
+            "Uthman → Ali → Abu Bakr → Umar"
+          ],
+          "answer": 0,
+          "explanation_en": "The four caliphs ruled successively from 632 to 661.",
+          "explanation_ja": "正統カリフ時代（632〜661年）の順序はアブー＝バクル→ウマル→ウスマーン→アリー。"
+        },
+        {
+          "type": "WHAT",
+          "difficulty": 2,
+          "q": "Who was the second Rightly Guided Caliph, under whom major conquests advanced?",
+          "q_ja": "ビザンツ帝国やササン朝への征服を大きく進めた第2代カリフは？",
+          "choices": [
+            "Umar",
+            "Harun al-Rashid",
+            "Pepin",
+            "Clovis"
+          ],
+          "answer": 0,
+          "explanation_en": "Large-scale conquests expanded rapidly under the second caliph Umar.",
+          "explanation_ja": "第2代ウマルの時代にシリア・エジプト・イラン方面への征服が大きく進んだ。"
+        },
+        {
+          "type": "WHEN",
+          "difficulty": 1,
+          "q": "In what year did Muslim forces defeat a Sasanian army at Nihavand?",
+          "q_ja": "ニハーヴァンドの戦いが起こった年は？",
+          "choices": [
+            "642",
+            "622",
+            "711",
+            "751"
+          ],
+          "answer": 0,
+          "explanation_en": "The battle of Nihavand in 642 marked a major Sasanian defeat.",
+          "explanation_ja": "642年のニハーヴァンドの戦いでササン朝軍は大敗した。"
+        },
+        {
+          "type": "CONNECTION",
+          "difficulty": 2,
+          "q": "Which two major empires lost territory to the early Islamic conquests?",
+          "q_ja": "初期イスラーム勢力の征服で領土を失った二大帝国は？",
+          "choices": [
+            "The Byzantine Empire and the Sasanian Empire",
+            "The Mongol and Mughal empires",
+            "The Carolingian and Holy Roman empires",
+            "The Ming and Ottoman empires"
+          ],
+          "answer": 0,
+          "explanation_en": "Early Muslim armies took Syria and Egypt from Byzantium and conquered Sasanian lands.",
+          "explanation_ja": "ビザンツ帝国からシリア・エジプトを奪い、ササン朝の領土を征服した。"
+        },
+        {
+          "type": "WHEN",
+          "difficulty": 1,
+          "q": "In which year did the Sasanian Empire finally collapse?",
+          "q_ja": "ササン朝が滅亡した年は？",
+          "choices": [
+            "651",
+            "630",
+            "732",
+            "800"
+          ],
+          "answer": 0,
+          "explanation_en": "The Sasanian dynasty ended in 651, after earlier battlefield defeats.",
+          "explanation_ja": "ササン朝は642年のニハーヴァンドの敗北後も存続したが、651年に滅亡した。"
+        },
+        {
+          "type": "CAUSE_EFFECT",
+          "difficulty": 2,
+          "q": "What was a key issue after the death of the fourth caliph Ali?",
+          "q_ja": "第4代カリフのアリーが死去した後の重要な変化は？",
+          "choices": [
+            "Mu'awiya established Umayyad rule",
+            "The Mongols captured Baghdad",
+            "Charlemagne became Roman emperor",
+            "The Abbasids moved to Cordoba"
+          ],
+          "answer": 0,
+          "explanation_en": "The succession conflict was followed by Mu'awiya's Umayyad caliphate in 661.",
+          "explanation_ja": "アリー死後、661年にムアーウィヤがウマイヤ朝を開いた。"
+        },
+        {
+          "type": "CONCEPT",
+          "difficulty": 2,
+          "q": "Which distinction later became central to the division between Sunni and Shia Muslims?",
+          "q_ja": "スンナ派とシーア派の分岐に関わる主要な論点は？",
+          "choices": [
+            "Who had legitimate authority to lead the Muslim community",
+            "Whether Mecca was in Arabia",
+            "Whether the Qur'an was written in Latin",
+            "Whether Islam began in the tenth century"
+          ],
+          "answer": 0,
+          "explanation_en": "Disputes over rightful succession contributed to the development of Sunni and Shia traditions.",
+          "explanation_ja": "共同体の正統な指導権を誰が継承すべきかという問題が、後のスンナ派とシーア派の形成に関わった。"
+        }
+      ],
+      "category": "medieval"
+    },
+    {
+      "id": "umayyads",
+      "title": "The Umayyad Caliphate",
+      "era": "Medieval West Asia",
+      "big_picture": "Mu'awiya establishes rule in Damascus → hereditary caliphate → expansion to Iberia and Central Asia → social tensions",
+      "big_picture_ja": "661年ムアーウィヤがダマスクスで建国 → カリフ世襲化 → イベリア・中央アジアへ拡大 → 社会的不満",
+      "questions": [
+        {
+          "type": "WHO",
+          "difficulty": 1,
+          "q": "Who founded the Umayyad Caliphate in 661?",
+          "q_ja": "661年にウマイヤ朝を開いた人物は？",
+          "choices": [
+            "Mu'awiya",
+            "Abu al-Abbas",
+            "Umar",
+            "Clovis"
+          ],
+          "answer": 0,
+          "explanation_en": "Mu'awiya established Umayyad rule after the first civil war.",
+          "explanation_ja": "シリア総督ムアーウィヤが661年にウマイヤ朝を開いた。"
+        },
+        {
+          "type": "WHERE",
+          "difficulty": 1,
+          "q": "What was the capital of the Umayyad Caliphate?",
+          "q_ja": "ウマイヤ朝の都は？",
+          "choices": [
+            "Damascus",
+            "Baghdad",
+            "Cordoba",
+            "Medina"
+          ],
+          "answer": 0,
+          "explanation_en": "The Umayyad government was based in Damascus, Syria.",
+          "explanation_ja": "ウマイヤ朝の都はシリアのダマスクス。アッバース朝のバグダードとは区別する。"
+        },
+        {
+          "type": "CONCEPT",
+          "difficulty": 2,
+          "q": "How did the Umayyads change the caliphate's succession?",
+          "q_ja": "ウマイヤ朝がカリフの継承方法について進めた変化は？",
+          "choices": [
+            "They established hereditary dynastic succession",
+            "They made every caliph a Roman pope",
+            "They abolished the caliphate",
+            "They required elections by all subjects"
+          ],
+          "answer": 0,
+          "explanation_en": "The caliphate developed into a hereditary dynasty under the Umayyads.",
+          "explanation_ja": "ウマイヤ朝ではカリフ位の世襲化が進んだ。"
+        },
+        {
+          "type": "WHAT",
+          "difficulty": 2,
+          "q": "What term referred to non-Arab Muslims under early Islamic rule?",
+          "q_ja": "イスラームに改宗した非アラブ人を指す用語は？",
+          "choices": [
+            "Mawali",
+            "Janissaries",
+            "Serfs",
+            "Patricians"
+          ],
+          "answer": 0,
+          "explanation_en": "Mawali often refers to non-Arab converts who faced inequalities under Umayyad rule.",
+          "explanation_ja": "マワーリーは非アラブ人改宗者。ウマイヤ朝のアラブ人優遇に対する不満が生じた。"
+        },
+        {
+          "type": "WHY",
+          "difficulty": 2,
+          "q": "Why did some mawali support opposition to the Umayyads?",
+          "q_ja": "マワーリーの一部がウマイヤ朝に反発した理由は？",
+          "choices": [
+            "They faced discrimination despite converting to Islam",
+            "They were banned from learning Arabic everywhere",
+            "They wished to restore the Roman Senate",
+            "They wanted to end all trade with China"
+          ],
+          "answer": 0,
+          "explanation_en": "Unequal fiscal and social treatment helped fuel opposition to Umayyad rule.",
+          "explanation_ja": "改宗後も続く税制・社会的な不平等が不満の一因となった。"
+        },
+        {
+          "type": "WHEN",
+          "difficulty": 2,
+          "q": "In 711, which kingdom was defeated by forces invading the Iberian Peninsula?",
+          "q_ja": "711年、イベリア半島への侵攻で破られた王国は？",
+          "choices": [
+            "The Visigothic kingdom",
+            "The Carolingian Empire",
+            "The Kingdom of England",
+            "The Byzantine Empire"
+          ],
+          "answer": 0,
+          "explanation_en": "Muslim-led forces defeated the Visigoths in 711 and expanded their conquest.",
+          "explanation_ja": "711年に西ゴート王国軍が敗れ、イスラーム勢力によるイベリア半島征服が進んだ。"
+        },
+        {
+          "type": "WHERE",
+          "difficulty": 2,
+          "q": "At its greatest extent, which regions did the Umayyad realm reach?",
+          "q_ja": "ウマイヤ朝最盛期の領域として適切なのは？",
+          "choices": [
+            "Iberia in the west and Central Asia and the Indus region in the east",
+            "Japan in the east and Ireland in the west",
+            "Scandinavia in the north and Brazil in the west",
+            "China's entire coast and Britain"
+          ],
+          "answer": 0,
+          "explanation_en": "The Umayyad state expanded across North Africa and into Iberia and parts of Asia.",
+          "explanation_ja": "北アフリカを経てイベリア半島、東方は中央アジア・インダス川流域まで拡大した。"
+        },
+        {
+          "type": "CONNECTION",
+          "difficulty": 2,
+          "q": "What happened to an Umayyad survivor after the Abbasid takeover?",
+          "q_ja": "アッバース朝による政権交代後、ウマイヤ家の生き残りはどうしたか？",
+          "choices": [
+            "He founded a new Umayyad state in Iberia",
+            "He founded the Mongol Empire",
+            "He conquered the Tang capital",
+            "He became pope in Rome"
+          ],
+          "answer": 0,
+          "explanation_en": "Abd al-Rahman I founded the Emirate of Cordoba in 756.",
+          "explanation_ja": "アブド＝アッラフマーン1世が756年にイベリア半島で後ウマイヤ朝を開いた。"
+        },
+        {
+          "type": "WHAT",
+          "difficulty": 1,
+          "q": "Which city became the capital of the Umayyad state in Iberia?",
+          "q_ja": "後ウマイヤ朝の都は？",
+          "choices": [
+            "Cordoba",
+            "Damascus",
+            "Baghdad",
+            "Ravenna"
+          ],
+          "answer": 0,
+          "explanation_en": "Cordoba became the political and cultural center of Umayyad Iberia.",
+          "explanation_ja": "後ウマイヤ朝の都はコルドバ。初期は首長国で、929年にカリフを称した。"
+        }
+      ],
+      "category": "medieval"
+    },
+    {
+      "id": "abbasids",
+      "title": "The Abbasid Caliphate",
+      "era": "Medieval West Asia",
+      "big_picture": "Abbasid revolution (750) → broader Muslim participation → Talas (751) → Baghdad built (762) → major commercial and scholarly center",
+      "big_picture_ja": "750年アッバース革命 → 非アラブ人も含むイスラーム帝国 → 751年タラス河畔 → 762年バグダード建設 → 交易・学芸の発展",
+      "questions": [
+        {
+          "type": "WHO",
+          "difficulty": 1,
+          "q": "Who became the first Abbasid caliph in 750?",
+          "q_ja": "750年に初代アッバース朝カリフとなったのは？",
+          "choices": [
+            "Abu al-Abbas",
+            "Mu'awiya",
+            "Abd al-Rahman I",
+            "Pepin the Short"
+          ],
+          "answer": 0,
+          "explanation_en": "Abu al-Abbas became the first Abbasid caliph in 750.",
+          "explanation_ja": "アブー＝アルアッバースが750年にアッバース朝を開いた。"
+        },
+        {
+          "type": "WHEN",
+          "difficulty": 1,
+          "q": "Which dynasty replaced the Umayyads in 750?",
+          "q_ja": "750年にウマイヤ朝を倒して成立した王朝は？",
+          "choices": [
+            "The Abbasid dynasty",
+            "The Fatimid dynasty",
+            "The Ottoman dynasty",
+            "The Sasanian dynasty"
+          ],
+          "answer": 0,
+          "explanation_en": "The Abbasid Revolution overthrew the Umayyad caliphate.",
+          "explanation_ja": "750年、アッバース革命でウマイヤ朝が倒されアッバース朝が成立した。"
+        },
+        {
+          "type": "WHY",
+          "difficulty": 2,
+          "q": "What made Abbasid rule different from the early Umayyad system?",
+          "q_ja": "初期ウマイヤ朝と比較したアッバース朝の基本的な特徴は？",
+          "choices": [
+            "It placed greater emphasis on equality among Muslims regardless of Arab ancestry",
+            "It officially banned all non-Arab Muslims",
+            "It made Christianity the state religion",
+            "It ended trade across Asia"
+          ],
+          "answer": 0,
+          "explanation_en": "Abbasid legitimacy emphasized a broader Muslim community rather than Arab privilege.",
+          "explanation_ja": "アラブ人の特権を相対化し、出自にかかわらないムスリムの平等を原則とした。ただし現実の身分差は残った。"
+        },
+        {
+          "type": "WHEN",
+          "difficulty": 1,
+          "q": "When did the Battle of Talas take place?",
+          "q_ja": "タラス河畔の戦いが起こった年は？",
+          "choices": [
+            "751",
+            "711",
+            "732",
+            "800"
+          ],
+          "answer": 0,
+          "explanation_en": "In 751, forces of the Abbasid caliphate defeated a Tang-led army in Central Asia.",
+          "explanation_ja": "751年、アッバース朝側の軍が唐軍を中央アジアのタラス河畔で破った。"
+        },
+        {
+          "type": "CONNECTION",
+          "difficulty": 1,
+          "q": "Which Chinese dynasty fought the Abbasid forces at Talas?",
+          "q_ja": "タラス河畔の戦いでアッバース朝側と戦った中国の王朝は？",
+          "choices": [
+            "Tang",
+            "Song",
+            "Ming",
+            "Qing"
+          ],
+          "answer": 0,
+          "explanation_en": "The Battle of Talas involved Abbasid and Tang forces.",
+          "explanation_ja": "751年のタラス河畔の戦いでは唐軍とアッバース朝側の軍が衝突した。"
+        },
+        {
+          "type": "CONNECTION",
+          "difficulty": 2,
+          "q": "Which technology is commonly associated with the Battle of Talas in world-history textbooks?",
+          "q_ja": "タラス河畔の戦いと結び付けて教科書で取り上げられる技術は？",
+          "choices": [
+            "Papermaking",
+            "Gunpowder firearms",
+            "Steam engines",
+            "The printing press of Gutenberg"
+          ],
+          "answer": 0,
+          "explanation_en": "Papermaking spread westward from China through Central Asia over time; Talas is traditionally linked to this process.",
+          "explanation_ja": "製紙法の西伝と関連づけられるが、伝播は段階的であり、戦いだけを唯一の原因と断定しない。"
+        },
+        {
+          "type": "WHO",
+          "difficulty": 1,
+          "q": "Which Abbasid caliph founded Baghdad in 762?",
+          "q_ja": "762年にバグダードを建設したアッバース朝カリフは？",
+          "choices": [
+            "Al-Mansur",
+            "Harun al-Rashid",
+            "Uthman",
+            "Abu Bakr"
+          ],
+          "answer": 0,
+          "explanation_en": "The second Abbasid caliph, al-Mansur, founded Baghdad in 762.",
+          "explanation_ja": "第2代カリフのマンスールが762年にバグダードを建設した。"
+        },
+        {
+          "type": "WHEN",
+          "difficulty": 1,
+          "q": "When was Baghdad founded as the Abbasid capital?",
+          "q_ja": "アッバース朝の都バグダードの建設が始まった年は？",
+          "choices": [
+            "762",
+            "632",
+            "750",
+            "800"
+          ],
+          "answer": 0,
+          "explanation_en": "Baghdad was founded in 762, twelve years after the Abbasid dynasty began.",
+          "explanation_ja": "750年の建国と762年のバグダード建設は区別する。"
+        },
+        {
+          "type": "CAUSE_EFFECT",
+          "difficulty": 2,
+          "q": "Why did Baghdad become a major center of learning and commerce?",
+          "q_ja": "バグダードが学芸と商業の中心として発展した要因は？",
+          "choices": [
+            "It connected long-distance trade routes and attracted scholars and merchants",
+            "It was isolated from Eurasian trade",
+            "It banned translations of foreign texts",
+            "It was the capital of Charlemagne's empire"
+          ],
+          "answer": 0,
+          "explanation_en": "Its strategic location and wealthy court fostered exchange, scholarship, and trade.",
+          "explanation_ja": "広域交易路の結節点であり、商人や学者が集まり、翻訳・学問・商業が発展した。"
+        }
+      ],
+      "category": "medieval"
+    },
+    {
+      "id": "merovingians",
+      "title": "Clovis and the Merovingians",
+      "era": "Medieval Western Europe",
+      "big_picture": "Clovis unifies the Franks → converts to Nicene Christianity → support from Roman church → divided inheritances weaken kings → mayors of the palace gain power",
+      "big_picture_ja": "クローヴィスの統一 → ニカイア派キリスト教へ改宗 → ローマ教会との連携 → 分割相続で王権弱体化 → 宮宰の台頭",
+      "questions": [
+        {
+          "type": "WHO",
+          "difficulty": 1,
+          "q": "Who established the powerful Frankish kingdom under the Merovingian dynasty?",
+          "q_ja": "メロヴィング朝フランク王国の基礎を築いた王は？",
+          "choices": [
+            "Clovis",
+            "Charlemagne",
+            "Pepin the Short",
+            "Charles Martel"
+          ],
+          "answer": 0,
+          "explanation_en": "Clovis consolidated Frankish rule in Gaul around 481 and afterward.",
+          "explanation_ja": "クローヴィスが481年頃からフランク諸部族を統合し王国の基礎を築いた。"
+        },
+        {
+          "type": "WHEN",
+          "difficulty": 1,
+          "q": "In what year did Clovis traditionally convert to Nicene Christianity in many textbooks?",
+          "q_ja": "教科書でクローヴィスの改宗年として伝統的に挙げられるのは？",
+          "choices": [
+            "496",
+            "622",
+            "732",
+            "800"
+          ],
+          "answer": 0,
+          "explanation_en": "The traditional textbook date is 496, although historians debate the exact year.",
+          "explanation_ja": "改宗は伝統的に496年とされるが、正確な年代には学説上の議論がある。"
+        },
+        {
+          "type": "CONCEPT",
+          "difficulty": 2,
+          "q": "Which form of Christianity did Clovis adopt?",
+          "q_ja": "クローヴィスが受け入れたキリスト教は？",
+          "choices": [
+            "Nicene (Catholic) Christianity",
+            "Arian Christianity",
+            "Islam",
+            "Eastern Buddhism"
+          ],
+          "answer": 0,
+          "explanation_en": "Clovis supported the Nicene faith associated with the Roman church.",
+          "explanation_ja": "クローヴィスはアタナシウス派（ニカイア派・カトリック系）に改宗し、ローマ教会と結びついた。"
+        },
+        {
+          "type": "WHY",
+          "difficulty": 2,
+          "q": "Why did Clovis's conversion aid his rule over Roman populations?",
+          "q_ja": "クローヴィスの改宗が旧ローマ系住民の支持に結びついたのはなぜか？",
+          "choices": [
+            "It aligned him with the faith of many Roman Christians and their bishops",
+            "It made him the Byzantine emperor",
+            "It granted him control over Mecca",
+            "It removed all differences between Germanic peoples"
+          ],
+          "answer": 0,
+          "explanation_en": "His Nicene faith helped secure backing from church leaders and Gallo-Roman populations.",
+          "explanation_ja": "当時のガリアの多くのキリスト教徒・司教と信仰を共有し、支持を得やすくした。"
+        },
+        {
+          "type": "CONNECTION",
+          "difficulty": 2,
+          "q": "What did many other Germanic ruling groups in western Europe initially follow?",
+          "q_ja": "当時、他のゲルマン系支配者の一部が信奉していたキリスト教の立場は？",
+          "choices": [
+            "Arian Christianity",
+            "Shia Islam",
+            "Calvinism",
+            "Confucianism"
+          ],
+          "answer": 0,
+          "explanation_en": "Several Germanic kingdoms had Arian Christian elites, unlike Clovis's Nicene alignment.",
+          "explanation_ja": "西ゴートなどの支配層にはアリウス派が多く、クローヴィスの改宗との違いが重要。"
+        },
+        {
+          "type": "WHY",
+          "difficulty": 2,
+          "q": "Why did the Merovingian monarchy repeatedly suffer internal divisions?",
+          "q_ja": "メロヴィング朝で内紛や王国分裂が生じやすかった要因は？",
+          "choices": [
+            "The practice of dividing royal inheritance among sons",
+            "Election of kings by the Roman Senate",
+            "The absence of any royal family",
+            "Annual elections for caliph"
+          ],
+          "answer": 0,
+          "explanation_en": "Partible inheritance repeatedly divided Frankish territories among royal heirs.",
+          "explanation_ja": "分割相続によって王国が複数の王族に分けられ、内紛と王権の弱体化が生じた。"
+        },
+        {
+          "type": "WHAT",
+          "difficulty": 2,
+          "q": "What was the title of the senior palace official who gained power under late Merovingian kings?",
+          "q_ja": "メロヴィング朝後期に実権を握った宮廷の最高職は？",
+          "choices": [
+            "Mayor of the palace (mayordomo)",
+            "Caliph",
+            "Patriarch of Constantinople",
+            "Shahanshah"
+          ],
+          "answer": 0,
+          "explanation_en": "The mayors of the palace became the effective political and military leaders.",
+          "explanation_ja": "宮宰（マヨルドムス）が実権を掌握し、カロリング家の台頭につながった。"
+        },
+        {
+          "type": "WHO",
+          "difficulty": 2,
+          "q": "Which family rose to dominance through the office of mayor of the palace?",
+          "q_ja": "宮宰の地位を通して実権を握った家系は？",
+          "choices": [
+            "The Carolingian family",
+            "The Abbasid family",
+            "The Umayyad family",
+            "The Sasanian family"
+          ],
+          "answer": 0,
+          "explanation_en": "The Carolingians used the mayoralty to build the power later needed to replace the dynasty.",
+          "explanation_ja": "カロリング家が宮宰の職を通じて力を蓄え、のちに王朝を開いた。"
+        },
+        {
+          "type": "CONCEPT",
+          "difficulty": 1,
+          "q": "Which dynasty ruled the Franks before the Carolingians?",
+          "q_ja": "カロリング朝以前のフランク王国の王朝は？",
+          "choices": [
+            "The Merovingian dynasty",
+            "The Ottoman dynasty",
+            "The Habsburg dynasty",
+            "The Abbasid dynasty"
+          ],
+          "answer": 0,
+          "explanation_en": "The Merovingian dynasty was displaced by Pepin in 751.",
+          "explanation_ja": "メロヴィング朝は751年にピピンによって終わり、カロリング朝が成立した。"
+        }
+      ],
+      "category": "medieval"
+    },
+    {
+      "id": "carolingians",
+      "title": "The Carolingians and the Papacy",
+      "era": "Medieval Western Europe",
+      "big_picture": "Charles Martel defeats Umayyad raiders (732) → Pepin becomes king (751) → donation to the pope (756) → Charlemagne crowned emperor (800)",
+      "big_picture_ja": "732年カール＝マルテルの勝利 → 751年ピピンが王朝創始 → 756年ピピンの寄進 → 800年カール大帝の戴冠",
+      "questions": [
+        {
+          "type": "WHO",
+          "difficulty": 1,
+          "q": "Who led Frankish forces at the Battle of Tours-Poitiers in 732?",
+          "q_ja": "732年のトゥール・ポワティエ間の戦いでフランク軍を率いたのは？",
+          "choices": [
+            "Charles Martel",
+            "Clovis",
+            "Charlemagne",
+            "Pepin the Short"
+          ],
+          "answer": 0,
+          "explanation_en": "Charles Martel, a mayor of the palace, defeated a Muslim expedition in 732.",
+          "explanation_ja": "宮宰カール＝マルテルが732年にイスラーム軍を撃退した。"
+        },
+        {
+          "type": "WHEN",
+          "difficulty": 1,
+          "q": "When was the Battle of Tours-Poitiers fought?",
+          "q_ja": "トゥール・ポワティエ間の戦いは何年？",
+          "choices": [
+            "732",
+            "711",
+            "750",
+            "756"
+          ],
+          "answer": 0,
+          "explanation_en": "The battle is conventionally dated to 732.",
+          "explanation_ja": "732年にカール＝マルテルがウマイヤ朝勢力の遠征軍を破った。"
+        },
+        {
+          "type": "WHY",
+          "difficulty": 2,
+          "q": "Why is Charles Martel important in Frankish history?",
+          "q_ja": "カール＝マルテルがフランク王国史で重要な理由は？",
+          "choices": [
+            "He strengthened Carolingian power as mayor of the palace",
+            "He founded the Abbasid caliphate",
+            "He received the imperial crown in 800",
+            "He built Baghdad"
+          ],
+          "answer": 0,
+          "explanation_en": "His military successes bolstered Carolingian authority before the dynasty became kings.",
+          "explanation_ja": "カール＝マルテルは宮宰として軍事的権威を高め、カロリング家の王朝成立の基盤を築いた。"
+        },
+        {
+          "type": "WHO",
+          "difficulty": 1,
+          "q": "Who founded the Carolingian dynasty in 751?",
+          "q_ja": "751年にカロリング朝を開いた王は？",
+          "choices": [
+            "Pepin the Short",
+            "Charles Martel",
+            "Clovis",
+            "Abu al-Abbas"
+          ],
+          "answer": 0,
+          "explanation_en": "Pepin, Charles Martel's son, became king in 751 with papal support.",
+          "explanation_ja": "カール＝マルテルの子ピピン（小ピピン）が教皇の支持を得て751年に王となった。"
+        },
+        {
+          "type": "WHEN",
+          "difficulty": 1,
+          "q": "In what year did Pepin replace the Merovingian king?",
+          "q_ja": "ピピンがメロヴィング朝を倒して王位についた年は？",
+          "choices": [
+            "751",
+            "732",
+            "756",
+            "800"
+          ],
+          "answer": 0,
+          "explanation_en": "Pepin was elevated to Frankish kingship in 751.",
+          "explanation_ja": "751年はカロリング朝成立の年。タラス河畔の戦いも同年。"
+        },
+        {
+          "type": "WHY",
+          "difficulty": 2,
+          "q": "Why did Pepin seek support from the pope?",
+          "q_ja": "ピピンがローマ教皇の支持を求めた主な理由は？",
+          "choices": [
+            "To legitimize his replacement of the Merovingian monarchy",
+            "To become the Abbasid caliph",
+            "To conquer the Tang dynasty",
+            "To introduce Arianism to Rome"
+          ],
+          "answer": 0,
+          "explanation_en": "Papal approval strengthened the legitimacy of Pepin's new dynasty.",
+          "explanation_ja": "正統な王家を廃する政権交代の正当性を教皇の権威によって補強した。"
+        },
+        {
+          "type": "WHAT",
+          "difficulty": 2,
+          "q": "What was the Donation of Pepin?",
+          "q_ja": "ピピンの寄進とは何か？",
+          "choices": [
+            "Territories in Italy given to the papacy by Pepin",
+            "A gift of Baghdad to the pope",
+            "A tax imposed by the Tang court",
+            "A donation of Cordoba to the Abbasids"
+          ],
+          "answer": 0,
+          "explanation_en": "Pepin granted conquered Italian territory, including the Ravenna region, to the pope.",
+          "explanation_ja": "ピピンはランゴバルドから奪ったラヴェンナ地方などを教皇に寄進し、教皇領の基礎となった。"
+        },
+        {
+          "type": "WHEN",
+          "difficulty": 1,
+          "q": "When did the Donation of Pepin take place?",
+          "q_ja": "ピピンの寄進が行われた年は？",
+          "choices": [
+            "756",
+            "630",
+            "711",
+            "800"
+          ],
+          "answer": 0,
+          "explanation_en": "The Donation of Pepin is conventionally dated to 756.",
+          "explanation_ja": "756年のピピンの寄進は、イベリア半島での後ウマイヤ朝成立と同時期。"
+        },
+        {
+          "type": "WHO",
+          "difficulty": 1,
+          "q": "Who crowned Charlemagne emperor in Rome in 800?",
+          "q_ja": "800年、カール大帝にローマ皇帝の冠を授けた教皇は？",
+          "choices": [
+            "Pope Leo III",
+            "Pope Urban II",
+            "Pope Gregory VII",
+            "Pope Innocent III"
+          ],
+          "answer": 0,
+          "explanation_en": "Pope Leo III crowned Charlemagne in Rome on Christmas Day in 800.",
+          "explanation_ja": "800年、教皇レオ3世がローマでカール大帝に皇帝冠を授けた。"
+        }
+      ],
+      "category": "medieval"
+    },
+    {
+      "id": "parallel_711_800",
+      "title": "Islam and the Franks: Parallel Timeline",
+      "era": "Medieval Eurasia",
+      "big_picture": "711: Iberian conquest → 732: Tours-Poitiers → 750: Abbasids → 751: Talas and Pepin → 756: Cordoba and donation → 762: Baghdad → 800: Charlemagne",
+      "big_picture_ja": "711年イベリア侵攻 → 732年トゥール・ポワティエ → 750年アッバース朝 → 751年タラス・ピピン即位 → 756年後ウマイヤ朝・ピピンの寄進 → 762年バグダード → 800年カール戴冠",
+      "questions": [
+        {
+          "type": "MEANWHILE",
+          "difficulty": 2,
+          "q": "Which event in western Europe happened in the same year as the Battle of Talas (751)?",
+          "q_ja": "751年のタラス河畔の戦いと同じ年に西ヨーロッパで起きた出来事は？",
+          "choices": [
+            "Pepin founded the Carolingian dynasty",
+            "Charlemagne was crowned emperor",
+            "Charles Martel won at Tours",
+            "Clovis converted"
+          ],
+          "answer": 0,
+          "explanation_en": "In 751 the Abbasids fought the Tang at Talas, while Pepin became king of the Franks.",
+          "explanation_ja": "751年、東方でタラス河畔の戦い、西方でピピンのカロリング朝成立が同時に起きた。"
+        },
+        {
+          "type": "MEANWHILE",
+          "difficulty": 2,
+          "q": "Which two developments belong to 756?",
+          "q_ja": "ともに756年の出来事はどれ？",
+          "choices": [
+            "Foundation of the Umayyad state in Cordoba and the Donation of Pepin",
+            "Hijra and the Battle of Talas",
+            "Battle of Tours and Charlemagne's coronation",
+            "Foundation of Baghdad and the conquest of Mecca"
+          ],
+          "answer": 0,
+          "explanation_en": "The Umayyad state in Iberia emerged in 756, the year of Pepin's donation.",
+          "explanation_ja": "756年は後ウマイヤ朝成立とピピンの寄進を結びつける。"
+        },
+        {
+          "type": "ORDER",
+          "difficulty": 2,
+          "q": "Which sequence is chronologically correct?",
+          "q_ja": "古い順に正しく並んでいるものは？",
+          "choices": [
+            "Conquest of Iberia → Tours-Poitiers → Abbasid Revolution → Talas",
+            "Talas → Conquest of Iberia → Tours-Poitiers → Abbasid Revolution",
+            "Tours-Poitiers → Talas → Conquest of Iberia → Abbasid Revolution",
+            "Abbasid Revolution → Tours-Poitiers → Talas → Conquest of Iberia"
+          ],
+          "answer": 0,
+          "explanation_en": "The events occurred in 711, 732, 750 and 751 respectively.",
+          "explanation_ja": "711年イベリア半島、732年トゥール・ポワティエ、750年アッバース朝成立、751年タラス。"
+        },
+        {
+          "type": "CONNECTION",
+          "difficulty": 2,
+          "q": "What links the Battle of Tours-Poitiers to the Umayyad Caliphate?",
+          "q_ja": "トゥール・ポワティエ間の戦いとウマイヤ朝の関係は？",
+          "choices": [
+            "The Frankish army fought forces advancing from Umayyad-controlled Iberia",
+            "The Abbasids invaded Britain from Baghdad",
+            "The Tang navy attacked the Franks",
+            "The Visigoths captured Damascus"
+          ],
+          "answer": 0,
+          "explanation_en": "The clash followed Muslim expansion across North Africa into Iberia.",
+          "explanation_ja": "ウマイヤ朝のイベリア半島進出後、その地域から北方へ遠征した軍をフランク側が撃退した。"
+        },
+        {
+          "type": "CAUSE_EFFECT",
+          "difficulty": 2,
+          "q": "Which statement about the Battle of Tours-Poitiers is most accurate?",
+          "q_ja": "トゥール・ポワティエ間の戦いの歴史的意義を最も適切に説明したものは？",
+          "choices": [
+            "It strengthened Charles Martel's prestige but did not end all Muslim rule in Europe",
+            "It immediately ended Islam in Iberia",
+            "It caused the Abbasid dynasty to be founded in 732",
+            "It made Charlemagne emperor in 732"
+          ],
+          "answer": 0,
+          "explanation_en": "The battle was important but did not expel Muslim rulers from Iberia.",
+          "explanation_ja": "カール＝マルテルの権威を高めたが、イスラーム勢力のイベリア半島支配まで終わったわけではない。"
+        },
+        {
+          "type": "MEANWHILE",
+          "difficulty": 2,
+          "q": "Which two events happened one year apart, in 750 and 751?",
+          "q_ja": "750年と751年に連続して起きた出来事の組み合わせは？",
+          "choices": [
+            "Abbasid dynasty founded → Battle of Talas",
+            "Hijra → Battle of Tours",
+            "Donation of Pepin → Fall of Baghdad",
+            "Charlemagne crowned → Visigoths defeated"
+          ],
+          "answer": 0,
+          "explanation_en": "The Abbasids took power in 750 and fought at Talas in 751.",
+          "explanation_ja": "750年のアッバース朝成立、751年のタラス河畔の戦いを連続して捉える。"
+        },
+        {
+          "type": "WHEN",
+          "difficulty": 2,
+          "q": "Which happened after the Donation of Pepin but before Charlemagne's coronation?",
+          "q_ja": "ピピンの寄進（756年）より後、カール戴冠（800年）より前の出来事は？",
+          "choices": [
+            "Foundation of Baghdad in 762",
+            "Hijra in 622",
+            "Conquest of Iberia in 711",
+            "Battle of Tours in 732"
+          ],
+          "answer": 0,
+          "explanation_en": "Baghdad was founded in 762, between 756 and 800.",
+          "explanation_ja": "762年のバグダード建設は、756年のピピンの寄進と800年のカール戴冠の間。"
+        },
+        {
+          "type": "CONNECTION",
+          "difficulty": 2,
+          "q": "Which event shows the Abbasids' contact with Tang China?",
+          "q_ja": "アッバース朝と唐の接触を示す出来事は？",
+          "choices": [
+            "Battle of Talas",
+            "Battle of Tours-Poitiers",
+            "Donation of Pepin",
+            "Coronation of Charlemagne"
+          ],
+          "answer": 0,
+          "explanation_en": "The Battle of Talas in 751 brought Abbasid and Tang forces into conflict.",
+          "explanation_ja": "751年のタラス河畔の戦いはイスラーム世界と唐の接点。"
+        },
+        {
+          "type": "ORDER",
+          "difficulty": 2,
+          "q": "Which sequence is correct for the later events?",
+          "q_ja": "750年代以降の出来事を古い順に並べたものは？",
+          "choices": [
+            "Talas → Donation of Pepin → Baghdad founded → Charlemagne crowned",
+            "Donation of Pepin → Talas → Charlemagne crowned → Baghdad founded",
+            "Baghdad founded → Talas → Donation of Pepin → Charlemagne crowned",
+            "Charlemagne crowned → Baghdad founded → Talas → Donation of Pepin"
+          ],
+          "answer": 0,
+          "explanation_en": "The dates are 751, 756, 762 and 800.",
+          "explanation_ja": "751年タラス、756年ピピンの寄進、762年バグダード建設、800年カール戴冠。"
+        }
+      ],
+      "category": "medieval"
     },
     {
       "id": "crusades",
@@ -1419,9 +2379,15 @@
       "id": "medieval",
       "name": "中世ユーラシア",
       "en": "Medieval Eurasia",
-      "desc": "イスラーム、十字軍、モンゴル。宗教・交易・征服がユーラシアをどう結んだか。",
+      "desc": "イスラームの成立・正統カリフ・ウマイヤ朝・アッバース朝とフランク王国を横断し、十字軍・モンゴルまで学ぶ。",
       "sets": [
         "islam",
+        "rashidun",
+        "umayyads",
+        "abbasids",
+        "merovingians",
+        "carolingians",
+        "parallel_711_800",
         "crusades",
         "mongols"
       ]
