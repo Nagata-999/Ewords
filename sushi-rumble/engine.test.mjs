@@ -7,6 +7,7 @@ const deck=[{word:'run',options:['走る','歩く','座る','寝る'],answer:0}]
 const start=()=>{const g=createGame([{id:'a'},{id:'b'}],deck);g.tick=0;return g;};
 function cross(g,p,x,y=g.gate-1){
   g.camera=g.gate-450;
+  g.tick=g.choicesAt;
   Object.assign(p,{x,y});
   input(g,p.id,{seq:1,x:0,y:1});
 }
@@ -77,7 +78,7 @@ test('a throw retains the crate through windup and releases it on the third pose
   assert.equal(crate.thrower,p.id);
   assert.ok(crate.z>0);
 });
-test('the next word and gate remain hidden until the shared reveal tick',()=>{
+test('the next word is shown before its choices and gate',()=>{
   const g=createGame([{id:'a'},{id:'b'},{id:'c'}],[...deck,{...deck[0],word:'next'}]);
   g.tick=0;
   const firstGate=g.gate;
@@ -89,8 +90,14 @@ test('the next word and gate remain hidden until the shared reveal tick',()=>{
   assert.equal(snapshot(g).word,null);
   assert.equal(snapshot(g).gate,null);
   assert.deepEqual(snapshot(g).options,[]);
-  while(g.tick<g.revealAt)step(g);
+  g.settings.speed=0;g.settings.accel=0;
+  for(let i=g.tick;i<g.revealAt;i++)step(g);
   assert.equal(snapshot(g).word,'next');
+  assert.deepEqual(snapshot(g).options,[]);
+  assert.equal(snapshot(g).gate,null);
+  assert.equal(g.choicesAt-g.tick,30);
+  for(let i=0;i<30;i++)step(g);
+  assert.deepEqual(snapshot(g).options,deck[0].options);
   assert.equal(snapshot(g).gate,g.gate);
   assert.ok(g.camera+540<g.gate);
 });

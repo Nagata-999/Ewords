@@ -15,7 +15,7 @@ export function createPracticeRivals(count=10){
       for(const bot of bots){
         const player=game.players.find(p=>p.id===bot.id);
         if(!player?.alive)continue;
-        const revealed=!game.waiting&&game.tick>=game.revealAt;
+        const revealed=!game.waiting&&game.tick>=game.choicesAt;
         if(revealed&&bot.question!==game.index){
           const width=W/question.options.length;
           const lane=Math.random()<0.88?question.answer:Math.floor(Math.random()*question.options.length);

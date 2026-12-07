@@ -3,6 +3,7 @@ const SPEED = 211, GAP = 1080, COUNTDOWN_TICKS = 5 / STEP;
 const REVEAL_MIN_TICKS = 3 / STEP, REVEAL_MAX_TICKS = 8 / STEP;
 const OBJECT_KINDS = ['crate','rock','ball','barrel','bucket','chair'];
 const PUSH_RADIUS = 68;
+const CHOICE_DELAY_TICKS = 1.5 / STEP;
 const TRAIN_WARNING = 32, TRAIN_TICKS = 26, TRAIN_LENGTH = 210;
 
 function trainX(train,tick){
@@ -48,7 +49,7 @@ export function createGame(roster,deck,settings={}){
   if(!settings.waiting&&(!roster.length||!deck.length))throw new Error('Players and questions required');
   const waiting=settings.waiting===true;
   const game={players:roster.map((p,i)=>spawn(p,W*(i+1)/(roster.length+1))),
-    deck,index:0,camera:0,tick:waiting?0:-COUNTDOWN_TICKS,startAt:0,waiting,revealAt:0,gate:720,tracks:[],trackY:null,train:null,objects:[],arrivals:[],out:[],settings,over:false,winner:null};
+    deck,index:0,camera:0,tick:waiting?0:-COUNTDOWN_TICKS,startAt:0,waiting,revealAt:0,choicesAt:CHOICE_DELAY_TICKS,gate:720,tracks:[],trackY:null,train:null,objects:[],arrivals:[],out:[],settings,over:false,winner:null};
   addObjects(game);
   return game;
 }
@@ -65,6 +66,7 @@ export function startWaitingGame(g,deck=g.deck){
   g.waiting=false;
   g.startAt=g.tick+COUNTDOWN_TICKS;
   g.revealAt=g.startAt;
+  g.choicesAt=g.revealAt+CHOICE_DELAY_TICKS;
   return true;
 }
 function addObjects(g){
@@ -120,7 +122,7 @@ export function step(g){
   }
   const trainAge=g.train?g.tick-g.train.at:0;
   const movingTrain=g.train&&trainAge>=TRAIN_WARNING&&trainAge<TRAIN_WARNING+TRAIN_TICKS;
-  const revealed=g.tick>=g.revealAt;
+  const choicesVisible=g.tick>=g.choicesAt;
   const q=g.deck[g.index];
   const crossing=[];
   for(const p of g.players){
@@ -177,7 +179,7 @@ export function step(g){
     }
     if(movingTrain&&hitsTrain(g.train,g.tick,oldX,before,p.x,p.y)){eliminate(g,p,'train');continue;}
     if(p.y<g.camera+12){eliminate(g,p,'danger');continue;}
-    if(revealed&&before<g.gate&&p.y>=g.gate&&p.answered!==g.index){
+    if(choicesVisible&&before<g.gate&&p.y>=g.gate&&p.answered!==g.index){
       const t=(g.gate-before)/(p.y-before);
       crossing.push({p,t,x:oldX+(p.x-oldX)*t});
     }
@@ -233,7 +235,8 @@ export function step(g){
       if(g.trackY!==null)g.tracks.push(g.trackY);
       const delay=REVEAL_MIN_TICKS+Math.floor(Math.random()*(REVEAL_MAX_TICKS-REVEAL_MIN_TICKS+1));
       g.revealAt=g.tick+delay;
-      g.gate=Math.max(g.gate+GAP,g.camera+scrollSpeed(g)*delay*STEP+H+40);
+      g.choicesAt=g.revealAt+CHOICE_DELAY_TICKS;
+      g.gate=Math.max(g.gate+GAP,g.camera+scrollSpeed(g)*(delay+CHOICE_DELAY_TICKS)*STEP+H+40);
       addObjects(g);return;
     }
     if(alive.length)g.winner=alive[0].id;
@@ -248,11 +251,13 @@ export function snapshot(g){
   const revealed=!g.waiting&&g.tick>=g.revealAt;
   const elapsed=(g.tick-g.startAt)*STEP;
   const countdown=!g.waiting&&elapsed<0.65?Math.max(0,Math.ceil(-elapsed)):null;
-  const {word,options}=revealed?g.deck[g.index]:{word:null,options:[]};
+  const choicesVisible=revealed&&g.tick>=g.choicesAt;
+  const word=revealed?g.deck[g.index].word:null;
+  const options=choicesVisible?g.deck[g.index].options:[];
   const age=g.train?g.tick-g.train.at:Infinity;
   const train=age<TRAIN_WARNING+TRAIN_TICKS?{y:g.train.y,direction:g.train.direction,length:TRAIN_LENGTH,
     x:age>=TRAIN_WARNING?trainX(g.train,g.tick):null}:null;
-  return {tick:g.tick,train,tracks:g.tracks.filter(y=>y>=g.camera-30&&y<=g.camera+H+30),countdown,waiting:g.waiting,camera:g.camera,gate:revealed?g.gate:null,index:g.index,word,options,over:g.over,winner:g.winner,out:g.out,
+  return {tick:g.tick,train,tracks:g.tracks.filter(y=>y>=g.camera-30&&y<=g.camera+H+30),countdown,waiting:g.waiting,camera:g.camera,gate:choicesVisible?g.gate:null,index:g.index,word,options,over:g.over,winner:g.winner,out:g.out,
     objects:g.objects.map(({id,kind,x,y,z,owner,vx,vy})=>({id,kind,x,y,z,owner,airborne:z>0&&!owner&&Math.hypot(vx,vy)>1})),
     players:g.players.map(({input,inputTick,missed,...p})=>p)};
 }
