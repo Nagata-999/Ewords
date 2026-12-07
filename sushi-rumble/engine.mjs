@@ -1,7 +1,8 @@
 export const W = 960, H = 540, STEP = 0.05;
 const SPEED = 211, GAP = 1080, COUNTDOWN_TICKS = 5 / STEP;
 const REVEAL_MIN_TICKS = 3 / STEP, REVEAL_MAX_TICKS = 8 / STEP;
-const OBJECT_KINDS = ['crate','rock','ball','barrel','bucket','chair'];
+const OBJECT_STUN={crate:.8,rock:1.1,ball:.4,barrel:1.5,bucket:.55,chair:.95,dumbbell:4};
+const OBJECT_KINDS=Object.keys(OBJECT_STUN);
 const PUSH_RADIUS = 68;
 const CHOICE_MIN_TICKS = 5 / STEP, CHOICE_MAX_TICKS = 10 / STEP;
 const choiceDelayTicks=()=>CHOICE_MIN_TICKS+Math.floor(Math.random()*(CHOICE_MAX_TICKS-CHOICE_MIN_TICKS+1));
@@ -78,9 +79,18 @@ function scheduleFirstChoices(g){
 }
 function addObjects(g){
   const items=shuffle([...OBJECT_KINDS,...OBJECT_KINDS]);
+  const sectionStart=g.index===0?165:g.gate-770;
+  const placements=[];
   for(const [i,kind] of items.entries()){
-    const y=(g.index===0?240:g.gate-690)+(i%2)*95;
-    g.objects.push({id:g.index*items.length+i,kind,x:80+Math.floor(i/2)*155,y,z:0,vx:0,vy:0,vz:0,owner:null,thrower:null});
+    let best=null,clearance=-1;
+    for(let attempt=0;attempt<24;attempt++){
+      const x=55+Math.random()*(W-110),y=sectionStart+Math.random()*290;
+      const distance=Math.min(Infinity,...placements.map(p=>Math.hypot(p.x-x,p.y-y)));
+      if(distance>clearance){best={x,y};clearance=distance;}
+      if(clearance>=55)break;
+    }
+    placements.push(best);
+    g.objects.push({id:g.index*items.length+i,kind,...best,z:0,vx:0,vy:0,vz:0,owner:null,thrower:null});
   }
 }
 function drop(g,p){
@@ -88,11 +98,11 @@ function drop(g,p){
   if(o)Object.assign(o,{owner:null,x:p.x,y:p.y,z:10,vx:0,vy:0,vz:0,thrower:null});
   return o;
 }
-function hit(g,p,dx,dy){
+function hit(g,p,dx,dy,stun=.65){
   if(p.shield>0)return false;
   drop(g,p);
   p.throwAt=null;
-  Object.assign(p,{stun:0.65,shield:1.35,kx:dx*235,ky:dy*235});
+  Object.assign(p,{stun,shield:Math.max(1.35,stun+.35),hitAt:g.tick,kx:dx*235,ky:dy*235});
   return true;
 }
 function eliminate(g,p,reason){
@@ -252,7 +262,7 @@ export function step(g){
         if(!p.alive||p.id===o.thrower)continue;
         const t=clamp(((p.x-x)*dx+(p.y-y)*dy)/(dx*dx+dy*dy||1),0,1);
         const speed=Math.hypot(o.vx,o.vy)||1;
-        if(Math.hypot(p.x-x-dx*t,p.y-y-dy*t)<22&&hit(g,p,o.vx/speed,o.vy/speed)){
+        if(Math.hypot(p.x-x-dx*t,p.y-y-dy*t)<22&&hit(g,p,o.vx/speed,o.vy/speed,OBJECT_STUN[o.kind]??.65)){
           o.thrower=null;o.vx*=0.18;o.vy*=0.18;break;
         }
       }
