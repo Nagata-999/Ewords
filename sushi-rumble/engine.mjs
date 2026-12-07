@@ -77,9 +77,10 @@ function scheduleFirstChoices(g){
   g.gate=Math.max(g.gate,g.camera+scrollSpeed(g)*delay*STEP+H+40);
 }
 function addObjects(g){
-  for(const [i,kind] of shuffle(OBJECT_KINDS).entries()){
+  const items=shuffle([...OBJECT_KINDS,...OBJECT_KINDS]);
+  for(const [i,kind] of items.entries()){
     const y=(g.index===0?240:g.gate-690)+(i%2)*95;
-    g.objects.push({id:g.index*6+i,kind,x:80+i*155,y,z:0,vx:0,vy:0,vz:0,owner:null,thrower:null});
+    g.objects.push({id:g.index*items.length+i,kind,x:80+Math.floor(i/2)*155,y,z:0,vx:0,vy:0,vz:0,owner:null,thrower:null});
   }
 }
 function drop(g,p){
@@ -149,7 +150,7 @@ export function step(g){
   const crossing=[];
   for(const p of g.players){
     if(!p.alive)continue;
-    if(p.pushWave&&g.tick-p.pushWave.tick>=(p.slash?16:9))delete p.pushWave;
+    if(p.pushWave&&g.tick-p.pushWave.tick>=16)delete p.pushWave;
     const before=p.y, oldX=p.x;
     p.stun=Math.max(0,p.stun-STEP);
     p.shield=Math.max(0,p.shield-STEP);
@@ -170,7 +171,7 @@ export function step(g){
       p.x+=i.x/norm*SPEED*STEP;
       p.y+=i.y/norm*SPEED*STEP;
       p.moving=Boolean(i.x||i.y);
-      if(i.punch&&!throwing&&p.cooldown===0&&g.settings.punch!==false){
+      if(p.slash&&i.punch&&!throwing&&p.cooldown===0&&g.settings.punch!==false){
         p.cooldown=0.7; p.pose='punch'; p.poseUntil=g.tick+6;
         p.pushWave={x:p.x,y:p.y,dx:p.dx,dy:p.dy,tick:g.tick,radius:PUSH_RADIUS};
         for(const target of g.players){
