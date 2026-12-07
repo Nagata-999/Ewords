@@ -118,6 +118,21 @@ export function input(g,id,message){
   p.input={x:axis(message.x),y:axis(message.y),punch:message.punch===true||p.input?.punch,action:message.action===true||p.input?.action};
   p.inputTick=g.tick;
 }
+const spectatorItems=new Set(['apple','can','shuriken']);
+export function tossFromSideline(g,id,kind,targetX,targetY){
+  if(!g||g.waiting||g.over||!spectatorItems.has(kind)||!Number.isFinite(targetX)||!Number.isFinite(targetY))return false;
+  const player=g.players.find(p=>p.id===id&&!p.alive);
+  if(!player||g.tick<(player.nextTossAt??0))return false;
+  const x=player.x<W/2?14:W-14;
+  const y=clamp(player.y,g.camera+30,g.camera+H-30);
+  const dx=clamp(targetX,40,W-40)-x,dy=clamp(targetY,g.camera,g.camera+H)-y;
+  const distance=Math.hypot(dx,dy);
+  const velocity=Math.min(620,distance/.9);
+  player.nextTossAt=g.tick+Math.ceil(1.25/STEP);
+  g.nextSpectatorObject=(g.nextSpectatorObject??0)-1;
+  g.objects.push({id:g.nextSpectatorObject,kind,x,y,z:36,vx:dx/distance*velocity,vy:dy/distance*velocity,vz:184,owner:null,thrower:null,spectator:true});
+  return true;
+}
 function scrollSpeed(g){return (g.settings.speed??72)+g.index*(g.settings.accel??3);}
 export function step(g){
   if(g.over)return;
@@ -171,7 +186,7 @@ export function step(g){
           p.throwAt=g.tick+2;
           p.throwX=p.dx;p.throwY=p.dy;
         }else{
-          const near=g.objects.find(o=>!o.owner&&o.z===0&&Math.hypot(o.x-p.x,o.y-p.y)<42);
+          const near=g.objects.find(o=>!o.spectator&&!o.owner&&o.z===0&&Math.hypot(o.x-p.x,o.y-p.y)<42);
           if(near){near.owner=p.id;p.pose='pickup';p.poseUntil=g.tick+6;}
         }
       }
@@ -227,7 +242,7 @@ export function step(g){
       else Object.assign(o,{z:0,vz:0,vx:0,vy:0,thrower:null});
     }
   }
-  g.objects=g.objects.filter(o=>o.owner||o.y>=g.camera-60);
+  g.objects=g.objects.filter(o=>o.owner||(o.y>=g.camera-60&&(!o.spectator||o.z>0)));
   if(!running)return;
   let alive=g.players.filter(p=>p.alive);
   const solo=g.players.length===1;
@@ -267,5 +282,5 @@ export function snapshot(g){
     x:age>=TRAIN_WARNING?trainX(g.train,g.tick):null}:null;
   return {tick:g.tick,train,tracks:g.tracks.filter(y=>y>=g.camera-30&&y<=g.camera+H+30),countdown,waiting:g.waiting,camera:g.camera,gate:choicesVisible?g.gate:null,index:g.index,word,options,over:g.over,winner:g.winner,out:g.out,
     objects:g.objects.map(({id,kind,x,y,z,owner,vx,vy})=>({id,kind,x,y,z,owner,airborne:z>0&&!owner&&Math.hypot(vx,vy)>1})),
-    players:g.players.map(({input,inputTick,missed,...p})=>p)};
+    players:g.players.map(({input,inputTick,missed,nextTossAt,...p})=>p)};
 }
