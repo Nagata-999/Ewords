@@ -3,7 +3,8 @@ const SPEED = 211, GAP = 1080, COUNTDOWN_TICKS = 5 / STEP;
 const REVEAL_MIN_TICKS = 3 / STEP, REVEAL_MAX_TICKS = 8 / STEP;
 const OBJECT_KINDS = ['crate','rock','ball','barrel','bucket','chair'];
 const PUSH_RADIUS = 68;
-const CHOICE_DELAY_TICKS = 1.5 / STEP;
+const CHOICE_MIN_TICKS = 5 / STEP, CHOICE_MAX_TICKS = 10 / STEP;
+const choiceDelayTicks=()=>CHOICE_MIN_TICKS+Math.floor(Math.random()*(CHOICE_MAX_TICKS-CHOICE_MIN_TICKS+1));
 const TRAIN_WARNING = 32, TRAIN_TICKS = 26, TRAIN_LENGTH = 210;
 
 function trainX(train,tick){
@@ -49,7 +50,8 @@ export function createGame(roster,deck,settings={}){
   if(!settings.waiting&&(!roster.length||!deck.length))throw new Error('Players and questions required');
   const waiting=settings.waiting===true;
   const game={players:roster.map((p,i)=>spawn(p,W*(i+1)/(roster.length+1))),
-    deck,index:0,camera:0,tick:waiting?0:-COUNTDOWN_TICKS,startAt:0,waiting,revealAt:0,choicesAt:CHOICE_DELAY_TICKS,gate:720,tracks:[],trackY:null,train:null,objects:[],arrivals:[],out:[],settings,over:false,winner:null};
+    deck,index:0,camera:0,tick:waiting?0:-COUNTDOWN_TICKS,startAt:0,waiting,revealAt:0,choicesAt:0,gate:720,tracks:[],trackY:null,train:null,objects:[],arrivals:[],out:[],settings,over:false,winner:null};
+  if(!waiting)scheduleFirstChoices(game);
   addObjects(game);
   return game;
 }
@@ -66,8 +68,13 @@ export function startWaitingGame(g,deck=g.deck){
   g.waiting=false;
   g.startAt=g.tick+COUNTDOWN_TICKS;
   g.revealAt=g.startAt;
-  g.choicesAt=g.revealAt+CHOICE_DELAY_TICKS;
+  scheduleFirstChoices(g);
   return true;
+}
+function scheduleFirstChoices(g){
+  const delay=choiceDelayTicks();
+  g.choicesAt=g.revealAt+delay;
+  g.gate=Math.max(g.gate,g.camera+scrollSpeed(g)*delay*STEP+H+40);
 }
 function addObjects(g){
   for(const [i,kind] of shuffle(OBJECT_KINDS).entries()){
@@ -235,8 +242,9 @@ export function step(g){
       if(g.trackY!==null)g.tracks.push(g.trackY);
       const delay=REVEAL_MIN_TICKS+Math.floor(Math.random()*(REVEAL_MAX_TICKS-REVEAL_MIN_TICKS+1));
       g.revealAt=g.tick+delay;
-      g.choicesAt=g.revealAt+CHOICE_DELAY_TICKS;
-      g.gate=Math.max(g.gate+GAP,g.camera+scrollSpeed(g)*(delay+CHOICE_DELAY_TICKS)*STEP+H+40);
+      const choiceDelay=choiceDelayTicks();
+      g.choicesAt=g.revealAt+choiceDelay;
+      g.gate=Math.max(g.gate+GAP,g.camera+scrollSpeed(g)*(delay+choiceDelay)*STEP+H+40);
       addObjects(g);return;
     }
     if(alive.length)g.winner=alive[0].id;
