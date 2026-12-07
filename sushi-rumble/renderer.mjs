@@ -2,7 +2,7 @@ import {STEP,H} from './engine.mjs';
 import {hasLocalAvatar,localAvatarFrame} from './local-avatar.mjs?v=push-1';
 import {drawExits} from './elimination-effects.mjs?v=train-1';
 import {drawStage} from './stage-art.mjs?v=stage-art-1';
-import {drawObject} from './object-art.mjs?v=sideline-1';
+import {drawObject} from './object-art.mjs?v=scatter-1';
 export {resetExits,exitReasons} from './elimination-effects.mjs?v=train-1';
 
 const palette=['#e58855','#b78252','#e4d6bd','#ee953f','#a26b48','#eee3ca','#76ad48','#609ab2','#d3a85e','#ae745b','#8d8172','#ebbb48'];
@@ -178,7 +178,7 @@ export function draw(canvas,s,id,now,bubbles){
     }
     }
     if(winner){c.restore();continue;}
-    if(p.alive)drawImpact(c,x,y-17,p.shield);
+    if(p.alive&&Number.isFinite(p.hitAt))drawImpact(c,x,y-17,1.35-(s.tick-p.hitAt)*STEP);
     if(p.stun>0||!p.alive)rect('#ffe764',x+Math.sin(now/75)*16,y-37-lift,6,6);
     c.textAlign='center';c.font='bold '+(scale===1?12:p.id===id?19:15)+'px system-ui';c.strokeStyle='#243332';c.lineWidth=3;
     const name=(p.id===id?'▼ ':'')+p.name;
