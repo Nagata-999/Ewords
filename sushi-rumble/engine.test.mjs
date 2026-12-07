@@ -13,7 +13,7 @@ function cross(g,p,x,y=g.gate-1){
 }
 test('last correct arrival is eliminated when everyone answers correctly',()=>{
   const g=start();
-  cross(g,g.players[0],80);cross(g,g.players[1],85,g.gate-4);step(g);
+  cross(g,g.players[0],60);cross(g,g.players[1],105,g.gate-4);step(g);
   assert.equal(g.winner,'a');assert.equal(g.players[1].reason,'last');
 });
 test('warmup accepts movement without scrolling or answering for five seconds',()=>{
@@ -104,20 +104,22 @@ test('the next word is shown before its choices and gate',()=>{
   assert.equal(snapshot(g).gate,g.gate);
   assert.ok(g.camera+540<g.gate);
 });
-test('each section starts with six different throwable objects',()=>{
+test('each section starts with two of each throwable object',()=>{
   const state=snapshot(start());
-  assert.deepEqual(state.objects.map(o=>o.kind).sort(),['ball','barrel','bucket','chair','crate','rock']);
+  assert.deepEqual(state.objects.map(o=>o.kind).sort(),['ball','barrel','bucket','chair','crate','rock'].flatMap(kind=>[kind,kind]));
+  assert.equal(new Set(state.objects.map(o=>o.id)).size,12);
 });
-test('a push reports its origin and direction and uses the same reach with the avatar item equipped',()=>{
+test('only the player with Sushi Slash equipped can push with the attack key',()=>{
   for(const slash of [false,true]){
     const g=start(),[attacker,target]=g.players;
     Object.assign(attacker,{x:300,y:100,dx:1,dy:0,slash});
     Object.assign(target,{x:366,y:100});
     input(g,attacker.id,{seq:1,punch:true});
     step(g);
-    assert.equal(target.stun>0,true);
+    assert.equal(target.stun>0,slash);
+    if(!slash){assert.equal(snapshot(g).players[0].pushWave,undefined);continue;}
     assert.deepEqual(snapshot(g).players[0].pushWave,{x:300,y:100,dx:1,dy:0,tick:g.tick,radius:68});
-    for(let i=0;i<(slash?16:9);i++)step(g);
+    for(let i=0;i<16;i++)step(g);
     assert.equal(snapshot(g).players[0].pushWave,undefined);
   }
 });
@@ -148,4 +150,15 @@ test('the train warns first, then eliminates only players in its path',()=>{
   while(g.tick<45&&!g.over)step(g);
   assert.equal(a.reason,'train');
   assert.equal(g.winner,b.id);
+});
+
+test('players push apart while eliminated players do not block movement',()=>{
+  const g=createGame([{id:'a'},{id:'b'},{id:'c'}],[],{waiting:true});
+  for(const p of g.players)Object.assign(p,{x:280,y:200});
+  const [a,b,c]=g.players;
+  c.alive=false;
+  step(g);
+  assert.ok(Math.hypot(a.x-b.x,a.y-b.y)>=26);
+  assert.equal(c.x,280);
+  assert.equal(c.y,200);
 });

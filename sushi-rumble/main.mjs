@@ -1,6 +1,6 @@
-import {createGame,questions,input,startWaitingGame,step,snapshot,STEP,W,H,tossFromSideline} from './engine.mjs?v=sideline-1';
+import {createGame,questions,input,startWaitingGame,step,snapshot,STEP,W,H,tossFromSideline} from './engine.mjs?v=body-1';
 import {draw,resetExits,exitReasons} from './renderer.mjs?v=sideline-1';
-import {createPracticeRivals} from './rivals.mjs?v=choices-1';
+import {createPracticeRivals} from './rivals.mjs?v=throw-1';
 import {refreshLocalAvatar,hasSushiSlash} from './local-avatar.mjs?v=push-1';
 import {speechText,SPEECH_LIMIT} from './speech.mjs';
 import {createBgm} from './bgm.mjs';
@@ -22,7 +22,7 @@ addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   if($('play').hidden||e.isComposing||!bindings.includes(k)||e.target.matches('input,textarea,[contenteditable]'))return;
   e.preventDefault();keys.add(k);
-  if(!e.repeat){attack||=k==='p';action||=k==='o';}
+  if(!e.repeat){attack||=k==='p'&&!$('attack').hidden;action||=k==='o';}
 });
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 addEventListener('blur',()=>{keys.clear();stick=null;attack=false;action=false;});
@@ -233,6 +233,8 @@ function frame(now){
   if(!state||$('play').hidden)return;
   const p=state.players.find(p=>p.id===id);
   $('speech').hidden=!p?.alive;
+  $('attack').hidden=!p?.alive||!p.slash||state.over;
+  $('slash-guide').hidden=$('attack').hidden;
   tossPanel.hidden=!p||p.alive||state.over;
   $('stats').textContent=state.waiting?'参加 '+state.players.length+' 人'+(p?'':'　観戦')
     :'第 '+(state.index+1)+' 問　生存 '+state.players.filter(p=>p.alive).length+' 人'+(p?'　正解 '+p.score:'　観戦');
