@@ -13,7 +13,7 @@ function cross(g,p,x,y=g.gate-1){
 }
 test('last correct arrival is eliminated when everyone answers correctly',()=>{
   const g=start();
-  cross(g,g.players[0],80);cross(g,g.players[1],85,g.gate-4);step(g);
+  cross(g,g.players[0],60);cross(g,g.players[1],105,g.gate-4);step(g);
   assert.equal(g.winner,'a');assert.equal(g.players[1].reason,'last');
 });
 test('warmup accepts movement without scrolling or answering for five seconds',()=>{
@@ -150,4 +150,15 @@ test('the train warns first, then eliminates only players in its path',()=>{
   while(g.tick<45&&!g.over)step(g);
   assert.equal(a.reason,'train');
   assert.equal(g.winner,b.id);
+});
+
+test('players push apart while eliminated players do not block movement',()=>{
+  const g=createGame([{id:'a'},{id:'b'},{id:'c'}],[],{waiting:true});
+  for(const p of g.players)Object.assign(p,{x:280,y:200});
+  const [a,b,c]=g.players;
+  c.alive=false;
+  step(g);
+  assert.ok(Math.hypot(a.x-b.x,a.y-b.y)>=26);
+  assert.equal(c.x,280);
+  assert.equal(c.y,200);
 });

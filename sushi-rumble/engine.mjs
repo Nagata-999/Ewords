@@ -135,6 +135,25 @@ export function tossFromSideline(g,id,kind,targetX,targetY){
   return true;
 }
 function scrollSpeed(g){return (g.settings.speed??72)+g.index*(g.settings.accel??3);}
+const PLAYER_DIAMETER = 26;
+function separatePlayers(positions,minY,maxY){
+  for(let pass=0;pass<4;pass++){
+    for(let i=0;i<positions.length;i++){
+      const a=positions[i].p;
+      for(let j=i+1;j<positions.length;j++){
+        const b=positions[j].p;
+        const dx=b.x-a.x,dy=b.y-a.y;
+        const distance=Math.hypot(dx,dy);
+        if(distance>=PLAYER_DIAMETER)continue;
+        const push=(PLAYER_DIAMETER-distance)/2;
+        const nx=distance?dx/distance:((i+j)%2?1:-1);
+        const ny=distance?dy/distance:0;
+        a.x=clamp(a.x-nx*push,18,W-18);b.x=clamp(b.x+nx*push,18,W-18);
+        a.y=clamp(a.y-ny*push,minY,maxY);b.y=clamp(b.y+ny*push,minY,maxY);
+      }
+    }
+  }
+}
 export function step(g){
   if(g.over)return;
   g.tick++;
@@ -147,11 +166,11 @@ export function step(g){
   const movingTrain=g.train&&trainAge>=TRAIN_WARNING&&trainAge<TRAIN_WARNING+TRAIN_TICKS;
   const choicesVisible=g.tick>=g.choicesAt;
   const q=g.deck[g.index];
-  const crossing=[];
+  const crossing=[],positions=[];
   for(const p of g.players){
     if(!p.alive)continue;
     if(p.pushWave&&g.tick-p.pushWave.tick>=16)delete p.pushWave;
-    const before=p.y, oldX=p.x;
+    positions.push({p,before:p.y,oldX:p.x});
     p.stun=Math.max(0,p.stun-STEP);
     p.shield=Math.max(0,p.shield-STEP);
     p.cooldown=Math.max(0,p.cooldown-STEP);
@@ -196,10 +215,10 @@ export function step(g){
     p.x=clamp(p.x+p.kx*STEP,18,W-18);
     p.y=Math.min(g.camera+H-20,p.y+p.ky*STEP);
     p.kx*=0.81;p.ky*=0.81;
-    if(!running){
-      p.y=clamp(p.y,18,g.gate-18);
-      continue;
-    }
+    if(!running)p.y=clamp(p.y,18,g.gate-18);
+  }
+  separatePlayers(positions,running?-Infinity:18,running?g.camera+H-20:Math.min(g.gate-18,g.camera+H-20));
+  if(running)for(const {p,before,oldX} of positions){
     if(movingTrain&&hitsTrain(g.train,g.tick,oldX,before,p.x,p.y)){eliminate(g,p,'train');continue;}
     if(p.y<g.camera+12){eliminate(g,p,'danger');continue;}
     if(choicesVisible&&before<g.gate&&p.y>=g.gate&&p.answered!==g.index){
