@@ -4,6 +4,7 @@ const REVEAL_MIN_TICKS = 3 / STEP, REVEAL_MAX_TICKS = 8 / STEP;
 const OBJECT_KINDS = ['crate','rock','ball','barrel','bucket','chair'];
 const PUSH_RADIUS = 68;
 const TRAIN_WARNING = 32, TRAIN_TICKS = 26, TRAIN_LENGTH = 210;
+const TRAIN_STUN = 2.1;
 
 function trainX(train,tick){
   const progress=(tick-train.at-TRAIN_WARNING)/TRAIN_TICKS;
@@ -175,7 +176,10 @@ export function step(g){
       p.y=clamp(p.y,18,g.gate-18);
       continue;
     }
-    if(movingTrain&&hitsTrain(g.train,g.tick,oldX,before,p.x,p.y)){eliminate(g,p,'train');continue;}
+    if(movingTrain&&p.trainHitAt!==g.train.at&&hitsTrain(g.train,g.tick,oldX,before,p.x,p.y)){
+      drop(g,p);
+      Object.assign(p,{trainHitAt:g.train.at,stun:TRAIN_STUN,shield:TRAIN_STUN+.35,kx:0,ky:0,throwAt:null,moving:false});
+    }
     if(p.y<g.camera+12){eliminate(g,p,'danger');continue;}
     if(revealed&&before<g.gate&&p.y>=g.gate&&p.answered!==g.index){
       const t=(g.gate-before)/(p.y-before);
@@ -254,5 +258,5 @@ export function snapshot(g){
     x:age>=TRAIN_WARNING?trainX(g.train,g.tick):null}:null;
   return {tick:g.tick,train,tracks:g.tracks.filter(y=>y>=g.camera-30&&y<=g.camera+H+30),countdown,waiting:g.waiting,camera:g.camera,gate:revealed?g.gate:null,index:g.index,word,options,over:g.over,winner:g.winner,out:g.out,
     objects:g.objects.map(({id,kind,x,y,z,owner,vx,vy})=>({id,kind,x,y,z,owner,airborne:z>0&&!owner&&Math.hypot(vx,vy)>1})),
-    players:g.players.map(({input,inputTick,missed,...p})=>p)};
+    players:g.players.map(({input,inputTick,missed,trainHitAt,...p})=>p)};
 }
