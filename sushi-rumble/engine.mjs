@@ -77,9 +77,10 @@ function scheduleFirstChoices(g){
   g.gate=Math.max(g.gate,g.camera+scrollSpeed(g)*delay*STEP+H+40);
 }
 function addObjects(g){
-  for(const [i,kind] of shuffle(OBJECT_KINDS).entries()){
+  const items=shuffle([...OBJECT_KINDS,...OBJECT_KINDS]);
+  for(const [i,kind] of items.entries()){
     const y=(g.index===0?240:g.gate-690)+(i%2)*95;
-    g.objects.push({id:g.index*6+i,kind,x:80+i*155,y,z:0,vx:0,vy:0,vz:0,owner:null,thrower:null});
+    g.objects.push({id:g.index*items.length+i,kind,x:80+Math.floor(i/2)*155,y,z:0,vx:0,vy:0,vz:0,owner:null,thrower:null});
   }
 }
 function drop(g,p){
@@ -118,7 +119,41 @@ export function input(g,id,message){
   p.input={x:axis(message.x),y:axis(message.y),punch:message.punch===true||p.input?.punch,action:message.action===true||p.input?.action};
   p.inputTick=g.tick;
 }
+const spectatorItems=new Set(['apple','can','shuriken']);
+export function tossFromSideline(g,id,kind,targetX,targetY){
+  if(!g||g.waiting||g.over||!spectatorItems.has(kind)||!Number.isFinite(targetX)||!Number.isFinite(targetY))return false;
+  const player=g.players.find(p=>p.id===id&&!p.alive);
+  if(!player||g.tick<(player.nextTossAt??0))return false;
+  const x=player.x<W/2?14:W-14;
+  const y=clamp(player.y,g.camera+30,g.camera+H-30);
+  const dx=clamp(targetX,40,W-40)-x,dy=clamp(targetY,g.camera,g.camera+H)-y;
+  const distance=Math.hypot(dx,dy);
+  const velocity=Math.min(620,distance/.9);
+  player.nextTossAt=g.tick+Math.ceil(1.25/STEP);
+  g.nextSpectatorObject=(g.nextSpectatorObject??0)-1;
+  g.objects.push({id:g.nextSpectatorObject,kind,x,y,z:36,vx:dx/distance*velocity,vy:dy/distance*velocity,vz:184,owner:null,thrower:null,spectator:true});
+  return true;
+}
 function scrollSpeed(g){return (g.settings.speed??72)+g.index*(g.settings.accel??3);}
+const PLAYER_DIAMETER = 26;
+function separatePlayers(positions,minY,maxY){
+  for(let pass=0;pass<4;pass++){
+    for(let i=0;i<positions.length;i++){
+      const a=positions[i].p;
+      for(let j=i+1;j<positions.length;j++){
+        const b=positions[j].p;
+        const dx=b.x-a.x,dy=b.y-a.y;
+        const distance=Math.hypot(dx,dy);
+        if(distance>=PLAYER_DIAMETER)continue;
+        const push=(PLAYER_DIAMETER-distance)/2;
+        const nx=distance?dx/distance:((i+j)%2?1:-1);
+        const ny=distance?dy/distance:0;
+        a.x=clamp(a.x-nx*push,18,W-18);b.x=clamp(b.x+nx*push,18,W-18);
+        a.y=clamp(a.y-ny*push,minY,maxY);b.y=clamp(b.y+ny*push,minY,maxY);
+      }
+    }
+  }
+}
 export function step(g){
   if(g.over)return;
   g.tick++;
@@ -131,11 +166,11 @@ export function step(g){
   const movingTrain=g.train&&trainAge>=TRAIN_WARNING&&trainAge<TRAIN_WARNING+TRAIN_TICKS;
   const choicesVisible=g.tick>=g.choicesAt;
   const q=g.deck[g.index];
-  const crossing=[];
+  const crossing=[],positions=[];
   for(const p of g.players){
     if(!p.alive)continue;
-    if(p.pushWave&&g.tick-p.pushWave.tick>=(p.slash?16:9))delete p.pushWave;
-    const before=p.y, oldX=p.x;
+    if(p.pushWave&&g.tick-p.pushWave.tick>=16)delete p.pushWave;
+    positions.push({p,before:p.y,oldX:p.x});
     p.stun=Math.max(0,p.stun-STEP);
     p.shield=Math.max(0,p.shield-STEP);
     p.cooldown=Math.max(0,p.cooldown-STEP);
@@ -155,7 +190,7 @@ export function step(g){
       p.x+=i.x/norm*SPEED*STEP;
       p.y+=i.y/norm*SPEED*STEP;
       p.moving=Boolean(i.x||i.y);
-      if(i.punch&&!throwing&&p.cooldown===0&&g.settings.punch!==false){
+      if(p.slash&&i.punch&&!throwing&&p.cooldown===0&&g.settings.punch!==false){
         p.cooldown=0.7; p.pose='punch'; p.poseUntil=g.tick+6;
         p.pushWave={x:p.x,y:p.y,dx:p.dx,dy:p.dy,tick:g.tick,radius:PUSH_RADIUS};
         for(const target of g.players){
@@ -171,7 +206,7 @@ export function step(g){
           p.throwAt=g.tick+2;
           p.throwX=p.dx;p.throwY=p.dy;
         }else{
-          const near=g.objects.find(o=>!o.owner&&o.z===0&&Math.hypot(o.x-p.x,o.y-p.y)<42);
+          const near=g.objects.find(o=>!o.spectator&&!o.owner&&o.z===0&&Math.hypot(o.x-p.x,o.y-p.y)<42);
           if(near){near.owner=p.id;p.pose='pickup';p.poseUntil=g.tick+6;}
         }
       }
@@ -180,10 +215,10 @@ export function step(g){
     p.x=clamp(p.x+p.kx*STEP,18,W-18);
     p.y=Math.min(g.camera+H-20,p.y+p.ky*STEP);
     p.kx*=0.81;p.ky*=0.81;
-    if(!running){
-      p.y=clamp(p.y,18,g.gate-18);
-      continue;
-    }
+    if(!running)p.y=clamp(p.y,18,g.gate-18);
+  }
+  separatePlayers(positions,running?-Infinity:18,running?g.camera+H-20:Math.min(g.gate-18,g.camera+H-20));
+  if(running)for(const {p,before,oldX} of positions){
     if(movingTrain&&hitsTrain(g.train,g.tick,oldX,before,p.x,p.y)){eliminate(g,p,'train');continue;}
     if(p.y<g.camera+12){eliminate(g,p,'danger');continue;}
     if(choicesVisible&&before<g.gate&&p.y>=g.gate&&p.answered!==g.index){
@@ -227,7 +262,7 @@ export function step(g){
       else Object.assign(o,{z:0,vz:0,vx:0,vy:0,thrower:null});
     }
   }
-  g.objects=g.objects.filter(o=>o.owner||o.y>=g.camera-60);
+  g.objects=g.objects.filter(o=>o.owner||(o.y>=g.camera-60&&(!o.spectator||o.z>0)));
   if(!running)return;
   let alive=g.players.filter(p=>p.alive);
   const solo=g.players.length===1;
@@ -267,5 +302,5 @@ export function snapshot(g){
     x:age>=TRAIN_WARNING?trainX(g.train,g.tick):null}:null;
   return {tick:g.tick,train,tracks:g.tracks.filter(y=>y>=g.camera-30&&y<=g.camera+H+30),countdown,waiting:g.waiting,camera:g.camera,gate:choicesVisible?g.gate:null,index:g.index,word,options,over:g.over,winner:g.winner,out:g.out,
     objects:g.objects.map(({id,kind,x,y,z,owner,vx,vy})=>({id,kind,x,y,z,owner,airborne:z>0&&!owner&&Math.hypot(vx,vy)>1})),
-    players:g.players.map(({input,inputTick,missed,...p})=>p)};
+    players:g.players.map(({input,inputTick,missed,nextTossAt,...p})=>p)};
 }
