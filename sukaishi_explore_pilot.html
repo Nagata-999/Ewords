@@ -13,4 +13,4 @@ for(let y=start;y<=end;y+=50){const tr=tbody.insertRow();const th=node('th',y+'�
 openChapter=function(c){home=false;document.body.classList.remove('timeline-home');previous(c);main.querySelectorAll('figcaption').forEach(n=>{if(n.textContent.trim()==='学習用模式図（地図ではない）')n.remove()});main.querySelectorAll('h3').forEach(n=>{if(n.textContent.includes('（自作模式図・地図ではない）'))n.textContent=n.textContent.replace('（自作模式図・地図ではない）','')});const b=node('button','← 世界史年表に戻る');b.onclick=()=>{render();window.scrollTo(0,0)};main.prepend(b);window.scrollTo(0,0)};
 const oldMenu=menu;menu=function(){oldMenu();if(home)render()};render();
 })();
-</script></html>
+</script><script src="sukaishi_past_exam_hosei_2025.js"></script></html>
