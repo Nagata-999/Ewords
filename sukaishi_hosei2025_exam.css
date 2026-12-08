@@ -1,0 +1,28 @@
+/* 過去問リバース教材 (法政2025) */
+.exam-home{border:1px solid #c4dbd4;background:linear-gradient(125deg,#edf8f4,#fff);padding:18px;border-radius:16px;margin:18px 0}
+.exam-home h3{margin:.25em 0}
+.exam-home p{margin:.5em 0 1em}
+.exam-primary{background:#234e49;color:#fff;border-color:#234e49;font-weight:700;padding:12px 18px}
+.exam-primary:hover{background:#1a403b}
+.exam-reading{border-top:5px solid #398775}
+.exam-reading h2{font-size:1.55rem}
+.exam-reading-part{padding:4px 0 12px;border-bottom:1px solid #e6e0d5;scroll-margin-top:20px}
+.exam-reading-part h3{color:#265c55;margin-bottom:8px}
+.exam-reading-part p{margin:9px 0;line-height:1.95}
+.exam-reading-end{font-weight:700;color:#265c55}
+.exam-shell{border-top:5px solid #54799e}
+.exam-shell h2{margin:.3em 0}
+.exam-summary{color:#47535c}
+.exam-item{border:1px solid #e0e2df;padding:15px;border-radius:12px;background:#fafbf9;margin:16px 0}
+.exam-item h3{font-size:1.05rem;margin:8px 0 12px}
+.exam-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.exam-option{display:flex;gap:8px;align-items:center;background:white;border:1px solid #c8d3d0;border-radius:8px;padding:10px;cursor:pointer}
+.exam-option input{accent-color:#276a60;flex:0 0 auto}
+.exam-text{font:inherit;padding:10px;border:1px solid #a6b2ae;border-radius:8px;max-width:100%;box-sizing:border-box}
+.exam-feedback{padding:12px;border-radius:8px;margin-top:14px;line-height:1.7}
+.exam-feedback.correct{background:#e5f3ed;border-left:4px solid #398775}
+.exam-feedback.incorrect{background:#fff3df;border-left:4px solid #a67b37}
+.exam-result{padding:18px;background:#e5f3ed;border-radius:12px;margin:16px 0}
+.exam-result h3{font-size:1.65rem;margin:0}
+.exam-small{font-size:13px;padding:7px 12px}
+@media(max-width:600px){.exam-opts{grid-template-columns:1fr}.exam-reading{padding:14px}.exam-shell{padding:14px}}
