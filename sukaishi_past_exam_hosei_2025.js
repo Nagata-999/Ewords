@@ -2,6 +2,11 @@
 (()=>{
 'use strict';
 const exam=[
+{"id":"C2025-II-3","n":3,"chapter":"islam-regional","type":"choice","q":"後ウマイヤ朝の政治の中心都市はどこですか？","options":["カイロ","コルドバ","バグダード","ダマスクス"],"answers":["イ"],"explain":"後ウマイヤ朝はイベリア半島のコルドバを都としました。カイロはファーティマ朝、バグダードはアッバース朝、ダマスクスはウマイヤ朝の都です。","source":"中央大学2025年度 第Ⅱ問 (3) 出題知識に基づく独自作問","sourceFile":"3640401014122502Q.pdf","sourcePage":2},
+{"id":"C2025-II-4","n":4,"chapter":"islam-regional","type":"choice","q":"945年にバグダードに入城し、カリフの権威を残して実権を握った王朝は？","options":["セルジューク朝","ファーティマ朝","ブワイフ朝","ガズナ朝"],"answers":["ウ"],"explain":"ブワイフ朝はイラン系のシーア派王朝です。セルジューク朝は1055年に入城し、ファーティマ朝はカイロ、ガズナ朝はガズナを中心としました。","source":"中央大学2025年度 第Ⅱ問 (4) 出題知識に基づく独自作問","sourceFile":"3640401014122502Q.pdf","sourcePage":2},
+{"id":"C2025-II-5","n":5,"chapter":"islam-regional","type":"choice","q":"ファーティマ朝のカイロに起源を持つ学術機関は？","options":["アズハル学院","知恵の館","ニザーミーヤ学院","アカデメイア"],"answers":["ア"],"explain":"アズハル学院はファーティマ朝のモスクに由来します。知恵の館はバグダード、ニザーミーヤ学院はセルジューク朝時代、アカデメイアは古代ギリシアです。","source":"中央大学2025年度 第Ⅱ問 (5) 出題知識に基づく独自作問","sourceFile":"3640401014122502Q.pdf","sourcePage":2},
+{"id":"C2025-II-7","n":7,"chapter":"islam-regional","type":"choice","q":"アッバース朝カリフからスルタンの称号を認められたセルジューク朝の創始者は？","options":["サラディン","フレグ","バイバルス","トゥグリル＝ベク"],"answers":["エ"],"explain":"トゥグリル＝ベクです。サラディンはアイユーブ朝、フレグはイル＝ハン国、バイバルスはマムルーク朝に関係します。","source":"中央大学2025年度 第Ⅱ問 (7) 出題知識に基づく独自作問","sourceFile":"3640401014122502Q.pdf","sourcePage":2},
+{"id":"C2025-II-9","n":9,"chapter":"abbasid","type":"choice","q":"アッバース朝を滅ぼしイル＝ハン国を築いた人物は？","options":["チンギス＝ハン","フレグ","クビライ","ティムール"],"answers":["イ"],"explain":"フレグは1258年にバグダードを攻略しました。チンギス＝ハンはモンゴル帝国、クビライは元、ティムールはティムール朝の創始者です。","source":"中央大学2025年度 第Ⅱ問 (9) 出題知識に基づく独自作問","sourceFile":"3640401014122502Q.pdf","sourcePage":2},
 {"id":"H2025-I-04","n":4,"chapter":"abbasid-culture","type":"choice","q":"アラビア語とイスラーム文化について誤っている説明は？","options":["アラビア文字はアラム文字系統に由来する","アラビア語はセム語派に属する","『王の書』はアラビア語で書かれた","知恵の館ではギリシア語文献の翻訳が進んだ"],"answers":["ウ"],"explain":"『王の書』はフィルドゥシーによるペルシア語の叙事詩です。他の三つは正しい説明です。","source":"法政大学2025年度 第Ⅰ問 問4（出題知識に基づく独自作問）","sourceFile":"7740101024122501Q.pdf","sourcePage":4},
 {"id":"H2025-I-05","n":5,"chapter":"rashidun","type":"choice","q":"ウマルの直前と直後の正統カリフの組み合わせは？","options":["アブー＝バクル、ウスマーン","アリー、ウスマーン","ウスマーン、アリー","アリー、アブー＝バクル"],"answers":["ア"],"explain":"順番はアブー＝バクル、ウマル、ウスマーン、アリーです。","source":"法政大学2025年度 第Ⅰ問 問5（出題知識に基づく独自作問）","sourceFile":"7740101024122501Q.pdf","sourcePage":4},
 {"id":"H2025-I-06","n":6,"chapter":"rashidun","type":"choice","q":"ササン朝への打撃となった正統カリフ時代の戦いは？","options":["タラス河畔","ニハーヴァンド","カイロネイア","パーニーパット"],"answers":["イ"],"explain":"642年のニハーヴァンドの戦いです。タラスは751年、カイロネイアは前338年、パーニーパットの第一次戦闘は1526年です。","source":"法政大学2025年度 第Ⅰ問 問6（出題知識に基づく独自作問）","sourceFile":"7740101024122501Q.pdf","sourcePage":4},
@@ -22,16 +27,14 @@ const exam=[
 // 関連知識（誤答選択肢を含む）への多対多接続。出題の直接対象とは区別する。
 const relatedChapters={
 "H2025-I-04":["abbasid"],
-"H2025-I-02":["abbasid-revolution","dynasty"],
+"H2025-I-02":["abbasid-revolution","dynasty","umayyad-expansion"],
 "H2025-I-07":["islam"],
-"H2025-I-10":["islam-regional"],
-
 "H2025-I-10":["islam-regional"],
 "A2025-II-A-02":["investiture"],
 "A2025-II-A-04":["carolingian"],
-"H2025-I-02":["umayyad-expansion"],
 "H2025-I-13":["rashidun"],
-"H2025-I-14":["umayyad-expansion"]
+"H2025-I-14":["umayyad-expansion"],
+"C2025-II-9":["islam-regional"]
 };
 function chaptersFor(item){return [...new Set([item.chapter,...(relatedChapters[item.id]||[])])];}
 const readings={
