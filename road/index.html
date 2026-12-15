@@ -1,8 +1,49 @@
-<!doctype html><html lang=ja><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<title>英検準1級への道｜すし単</title>
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>英検準1級への道｜すし暗 1,000語</title>
 <style>
-*{box-sizing:border-box}body{background:#f5f3ed;color:#183b42;font:16px/1.8 system-ui;margin:auto;max-width:780px;padding:0 16px 60px}header{position:sticky;top:0;background:#f5f3ed;padding:12px 0;z-index:1;font-weight:bold}a{color:#086960}article,section{background:white;border-radius:20px;margin:12px 0;padding:20px;box-shadow:0 3px 0 #14333410}article{background:#103f44;color:white}h1,h2,h3,p{margin:8px 0 14px}h1{font-size:clamp(23px,5vw,34px)}small{letter-spacing:.09em;font-weight:bold}button,input{font:inherit;max-width:100%;border:1px solid #cadcd6;border-radius:12px;background:white;color:#16404a;padding:10px;margin:4px 0}button{cursor:pointer;width:100%;font-weight:bold}button:hover{border-color:#ff8556}button.main{background:#ffad70;border:none;color:#30261f}progress,audio{width:100%;accent-color:#45c9a6}summary{cursor:pointer;padding:10px 0}p{white-space:pre-line}b{color:#087267}article b{color:#82edcc}input[type=number]{width:75px}#warn{color:#971f18}li{padding:5px}strong{font-size:24px}
+*{box-sizing:border-box}
+body{margin:auto;padding:18px 16px 80px;max-width:650px;background:#f8f6ef;color:#163d40;font:16px/1.6 system-ui,sans-serif}
+a{color:#12685c;text-decoration:none;font-weight:700}
+header{display:flex;justify-content:space-between;font-size:14px}
+h1{font-size:clamp(24px,6vw,34px);margin:22px 0 4px}
+h2{font-size:21px;margin:26px 0 12px}
+p{margin:6px 0 16px}
+article{background:#123e41;color:white;border-radius:22px;padding:22px;box-shadow:0 5px 0 #092e31}
+article strong{font-size:30px;display:block;margin:6px 0}
+article a{display:block;background:#ffbf79;color:#283635;border-radius:14px;padding:14px;text-align:center;font-size:18px}
+progress{width:100%;height:13px;accent-color:#66debc}
+ol{list-style:none;margin:0;padding:0}
+li{position:relative;padding:0 0 13px 44px}
+li:before{content:'';position:absolute;left:16px;height:100%;width:3px;background:#d1dcd6}
+li:last-child:before{display:none}
+li>b{position:absolute;left:0;top:14px;border-radius:50%;background:#e1e7e1;border:3px solid #f8f6ef;width:36px;line-height:30px;text-align:center;font-size:14px}
+li.done>b{background:#176b5b;color:white}
+li.active>b{background:#ffb767}
+section{background:white;border:1px solid #dfe5dc;border-radius:16px;padding:12px 14px}
+.active section{border:2px solid #147362}
+section>div{display:flex;gap:8px;align-items:center;margin-top:8px}
+section a,section span{flex:1;padding:9px 0;text-align:center;border-radius:10px;font-size:14px;font-weight:700}
+section span{background:#f0f2ef;color:#626e70}
+section a{background:#dcf3e9}
+section a.current{background:#11695c;color:white}
+small{float:right;font-size:13px;color:#53686a}
+footer{font-size:14px;margin-top:20px}
 </style>
-<header><a href="./index.html" target="_top">🍣 すし単　／　ロードマップに戻る</a></header>
-<div id=warn></div><main></main>
-<script src="../shared/word-registry.js"></script><script src="course.js"></script><script src="app.js"></script></html>
+<header><a href="../#learning-articles">← すし単</a><a href="skills.html">攻略記事・ほかの練習 →</a></header>
+<h1>英検準1級への道</h1>
+<p>まずは、すし暗で基礎の1,000語を固めよう。</p>
+<main id="vocabMap"></main>
+<footer>進み具合はこのブラウザに自動保存します。<br>クリアした範囲はいつでも解き直せます。</footer>
+<script type="module">
+import {map} from './vocab.js';
+if(/^#read[0-5]$/.test(location.hash))location.replace('skills.html'+location.hash);
+else {
+  map();
+  addEventListener('pageshow',e=>{if(e.persisted)map()});
+  addEventListener('storage',map);
+}
+</script>
+</html>

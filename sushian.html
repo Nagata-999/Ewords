@@ -136,7 +136,12 @@
   $('rangeStart').addEventListener('input',refreshRangeInfo);$('rangeEnd').addEventListener('input',refreshRangeInfo);$('startQuiz').addEventListener('click',startRange);$('unknownBtn').addEventListener('click',()=>answer(null,'unknown'));$('nextBtn').addEventListener('click',nextQuestion);$('quitQuiz').addEventListener('click',quitQuiz);$('openWeak').addEventListener('click',openWeak);$('openWeakTop').addEventListener('click',openWeak);$('resultWeakBtn').addEventListener('click',openWeak);$('reviewWeak').addEventListener('click',startWeakReview);$('closeWeak').addEventListener('click',restoreLastRange);$('clearWeak').addEventListener('click',clearWeak);$('retryBtn').addEventListener('click',()=>session.mode==='dictionary'?startDictionary():session.mode==='weak'?startWeakReview():startRange());$('backSetupBtn').addEventListener('click',restoreLastRange);
   document.addEventListener('keydown',e=>{if($('quizPanel').classList.contains('hidden')||session.answered)return;if(['1','2','3','4'].includes(e.key)){document.querySelectorAll('.choice')[Number(e.key)-1]?.click();}if(e.key==='0'||e.key.toLowerCase()==='x')$('unknownBtn').click();});
   if(localStorage.getItem(GUIDE_SEEN_KEY)==='1')$('learningGuide')?.classList.add('hidden');
-  refreshRangeInfo();updateWeakCounts();window.addEventListener('sushi-learning-change',updateWeakCounts);if(new URLSearchParams(location.search).has('dictionary'))startDictionary();else if(new URLSearchParams(location.search).get('review')==='weak')startWeakReview();
+  refreshRangeInfo();updateWeakCounts();window.addEventListener('sushi-learning-change',updateWeakCounts);const params=new URLSearchParams(location.search);
+  if(params.has('pre1step')){
+    import('./road/vocab.js').then(m=>m.quiz(Number(params.get('pre1step')))).catch(()=>{
+      $('setupMessage').textContent='進捗を読み込めませんでした。保存設定と通信を確認してください。';
+    });
+  }else if(params.has('dictionary'))startDictionary();else if(new URLSearchParams(location.search).get('review')==='weak')startWeakReview();
   </script>
 </body>
 </html>
