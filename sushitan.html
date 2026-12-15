@@ -3265,6 +3265,7 @@ body .app .arena .balloon{position:relative!important;left:auto!important;top:au
     }
 
     function getWords(mode = currentMode) {
+      if (window.Pre1Game) return window.Pre1Game.pool.slice();
       if (mode === MODE_SHINO) return SHINO_WORDS;
       if (mode === MODE_ANTONI) return ANTONI_WORDS;
       const levelInfo = SUSHI_LEVELS[normalizeSushiLevel(currentSushiLevel)];
@@ -3296,6 +3297,7 @@ body .app .arena .balloon{position:relative!important;left:auto!important;top:au
     }
 
     function getChoiceCount(mode = currentMode) {
+      if (window.Pre1Game) return 4;
       return getModeConfig(mode).choiceCount || 4;
     }
 
@@ -3648,6 +3650,7 @@ body .app .arena .balloon{position:relative!important;left:auto!important;top:au
     }
 
     function handleTap(button) {
+      if (window.Pre1Game) return window.Pre1Game.answer(button.dataset.type === 'correct');
       if (!GAME.running || GAME.questionLocked) return;
       if (GAME.reviewMode) { handleReviewTap(button); return; }
 
@@ -4287,6 +4290,15 @@ body .app .arena .balloon{position:relative!important;left:auto!important;top:au
 
 
 <script>window.addEventListener('sushi-learning-change',()=>renderReviewList());if(new URLSearchParams(location.search).get('review')==='weak') WORD_DATA_READY.then(()=>document.getElementById('startReviewBtn')?.click());</script>
+<script>
+if (new URLSearchParams(location.search).get('road') === 'pre1-meaning') {
+  import('./road/game.js').then(m => m.mount('meaning')).catch(error => {
+    console.error(error);
+    alert('演習の読み込みに失敗しました。ロードマップに戻ります。');
+    location.replace('./road/');
+  });
+}
+</script>
 </body>
 </html>
 

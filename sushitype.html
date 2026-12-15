@@ -1312,6 +1312,7 @@ function winBattleStage(){state.battleActive=false;state.battlePaused=false;batt
 function loseBattle(msg){state.battleActive=false;state.battlePaused=false;battlePauseBtn.disabled=true;battleResumeBtn.disabled=true;state.finished=true;stopIdleAnimation();clearInterval(state.timerId);hiddenInput.blur();setEnemyImage("taunt");resultText.textContent=`${msg} Stage ${state.battleStageIndex+1} failed. Score ${state.score}`;battleStartBtn.disabled=true;updateBattleBars();popCard();saveScore()}
 function resetMode(){state.lastAutoScore=-1;clearInterval(state.timerId);stopIdleAnimation();countdownOverlay.style.display="none";const cfg=modeConfigs[state.mode];state.started=false;state.finished=false;state.battleActive=false;state.battlePaused=false;state.cleared=0;state.score=0;state.totalKeystrokes=0;state.correctKeystrokes=0;state.typedBuffer="";state.timeLeft=cfg.timeLimit??0;state.elapsed=0;state.startStamp=null;state.timerId=null;state.maxCombo=0;state.combo=0;hiddenInput.value="";saveStatus.textContent="終了時に自動保存します。エンドレスは問題クリアごとに保存します。";applyModeUI();if(state.mode==="battle"){state.battleStageIndex=0;battleStartBtn.disabled=false;battlePauseBtn.disabled=true;battleResumeBtn.disabled=true;resetBtn.disabled=false;setupBattleStage()}else{state.queue=buildQueueForMode(state.mode);state.currentPrompt=state.queue.shift()||"";renderPrompt();renderQueue();updateHud();resultText.textContent=""}}
 function handleKeyDown(e){
+  if(window.Pre1Game && (state.finished || e.key==="Enter"))return;
   if(state.normalCountdown)return;
   if(state.mode==="battle"&&(!state.battleActive||state.battlePaused||state.finished))return;
   if(state.finished&&state.mode==="timeAttack")return;
@@ -1343,9 +1344,11 @@ function handleKeyDown(e){
     renderPrompt();
     if(state.typedBuffer===state.currentPrompt){
       if(state.mode==="battle")battleHit();
+      else if(window.Pre1Game)window.Pre1Game.answer(!window.Pre1Game.missed);
       else advancePrompt(false);
     }
   }else{
+    if(window.Pre1Game)window.Pre1Game.missed=true;
     state.combo=0;
     playErrorSound();
     flashError();
@@ -1366,6 +1369,7 @@ hiddenInput.addEventListener("keydown",handleKeyDown);
 promptBox.addEventListener("click",focusInput);
 mainCard.addEventListener("click",e=>{if(e.target.tagName!=="BUTTON"&&e.target.tagName!=="INPUT")focusInput()});
 window.addEventListener("keydown",e=>{
+  if(window.Pre1Game)return;
   if(state.normalCountdown)return;
   if(e.target===playerNameInput||e.target===hiddenInput)return;
   if(e.key.length===1||e.key==="Backspace"||e.key==="Enter"||e.key==="Tab"||e.key===" "){
@@ -1392,5 +1396,14 @@ resetMode();loadRanking();
 <script src="sushigacha/avatar-widget.js?v=20260912-3"></script>
 <script src="sushigacha/gem-system.js?v=20260913-1"></script>
 <script src="sushigacha/game-gem-bridge.js?v=20260913-1"></script>
+<script>
+if (new URLSearchParams(location.search).get('road') === 'pre1-type') {
+  import('./road/game.js').then(m => m.mount('type')).catch(error => {
+    console.error(error);
+    alert('演習の読み込みに失敗しました。ロードマップに戻ります。');
+    location.replace('./road/');
+  });
+}
+</script>
 </body>
 </html>
