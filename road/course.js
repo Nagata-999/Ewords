@@ -1,14 +1,11 @@
 window.course = {
   "stages": [
-    "現在地を知る",
-    "基礎語彙を固める",
-    "準1級語彙を攻略する",
-    "英文を正確に読む",
-    "長文読解",
-    "英文要約",
-    "意見英作文",
+    "はじめに",
+    "単語",
+    "作文",
+    "長文",
     "リスニング",
-    "一次試験実戦演習",
+    "一次試験の実戦演習",
     "二次試験・面接"
   ],
   "unit": [
@@ -70,7 +67,7 @@ window.course = {
     ],
     [
       "meaning",
-      2,
+      1,
       "準1級の単語はなぜ急に難しくなるのか",
       6,
       "具体物を指す語と違い、抽象的な動詞は相手によって訳が変わります。The figures reflect local needs. 数字は何を「反射」するのでしょう？",
@@ -80,7 +77,7 @@ window.course = {
     ],
     [
       "syn",
-      2,
+      1,
       "近い意味を英語で結ぶ",
       5,
       "resume work は中断した仕事を再開すること。始めるだけの start と何が違いますか？",
@@ -90,7 +87,7 @@ window.course = {
     ],
     [
       "type",
-      2,
+      1,
       "日本語からつづりを再現する",
       7,
       "「阻害する」を見て inhibit と書けますか？",
@@ -100,7 +97,7 @@ window.course = {
     ],
     [
       "listen",
-      7,
+      4,
       "リスニングは全部聞き取らなくてもいい",
       3,
       "同僚が乗り物を決める場面です。I was going to cycle, but the roads are icy. I'll take the bus. 最初に聞こえた乗り物を選びそうになりませんか？",
@@ -112,7 +109,7 @@ window.course = {
     ],
     [
       "preview",
-      7,
+      4,
       "音声が流れる前に勝負は始まっている",
       3,
       "先読みでは選択肢の共通部分を一度だけ読みます。She will call the office. / She will visit the office. なら何を聞き分けますか？",
@@ -156,5 +153,43 @@ window.course = {
         "costs と time だけでは不十分です。支出が増えたのか減ったのか、結果と当初の期待も区別しましょう。"
       ]
     ]
-  }
+  },
+  "steps": [
+    {
+      "task": "試験の全体像をつかむ。",
+      "url": "skills.html#read0",
+      "link": "入門記事"
+    },
+    {
+      "task": "すし暗で50語ずつ学習・復習。1,000語を終えたら準1級の語彙にも挑戦。",
+      "url": "skills.html#read1",
+      "link": "準1級の語彙"
+    },
+    {
+      "task": "立場を決め、理由と具体例を英文で書く。次に、段落の要点を自分の言葉でまとめる。",
+      "question": "Should cities provide free bus services? 賛成か反対かを決め、理由と具体例を添えて3文で書いてみましょう。",
+      "sample": "Cities should provide free bus services. This would reduce travel costs for families. For example, parents with two children could save money on their children's daily commute to school.",
+      "tip": "理由の reduce travel costs を、誰がどんな場面で節約できるかまで具体化します。反対なら、市の財源を理由にしても構いません。"
+    },
+    {
+      "task": "文の主語と動詞を探す。段落の主張を一言でまとめ、答えの根拠に線を引く。",
+      "question": "A town made buses free to reduce traffic. More people took the bus, but most new passengers had previously walked. The number of cars on the road hardly changed.",
+      "sample": "バスの利用者は増えましたが、車の数はほぼ変わりませんでした。新しい乗客の多くは、以前は歩いていた人です。",
+      "tip": "but の後で、利用者の増加と渋滞緩和を区別しましょう。hardly changed は「ほとんど変化しなかった」です。",
+      "ask": "バスの無料化で車の数は減りましたか？ 根拠になる文を選びましょう。"
+    },
+    {
+      "task": "選択肢の違いを先読みし、音声から理由や条件の変化を拾う。",
+      "url": "skills.html#read5",
+      "link": "先読み練習"
+    },
+    {
+      "task": "時間を計って過去問を解き、失点した分野に戻る。",
+      "url": "https://www.eiken.or.jp/eiken/exam/grade_p1/",
+      "link": "公式過去問"
+    },
+    {
+      "task": "絵の流れを説明し、質問に自分の意見と理由を添えて答える。"
+    }
+  ]
 }

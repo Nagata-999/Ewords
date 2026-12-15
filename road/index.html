@@ -40,11 +40,29 @@ article,h2,li{scroll-margin-top:72px}
 .route em{font:inherit;font-size:12px;margin-left:auto;color:#627072}
 .route .here{background:#dcf3e9}
 .route .goal{background:#123e41;color:white;justify-content:center;font-weight:bold}
+details{padding:12px 14px;background:#fff;border-radius:14px;margin:8px 0 14px}
+summary{cursor:pointer;font-weight:bold;color:#12685c}
+.route>div.step{display:block;padding:14px;scroll-margin-top:70px}
+.step strong{font-size:18px}
+.step b{margin-right:10px}
+.step p{margin:4px 0 8px}
+.step a{display:inline-block;padding:6px 12px;border-radius:10px;background:#eff5ef;margin:2px 5px 2px 0}
+.step details{background:#f6f6ef;margin:6px 0}
+.step details details{background:white}
 </style>
 <header><a href="../#learning-articles">← すし単</a><a href="skills.html">攻略記事・ほかの練習 →</a></header>
 <h1>英検準1級への道</h1>
-<p>まずは、すし暗で基礎の1,000語を固めよう。</p>
+<p>単語 → 作文 → 長文 → リスニング</p>
 <nav aria-label="マップ内の移動"><a href="#now">次の学習</a><a href="#route">全体マップ</a><a href="#ranges">50語ずつ</a></nav>
+<details class="intro" id="why" style="scroll-margin-top:72px">
+<summary>はじめに　なぜ単語が最初？</summary>
+<p>「バスを無料にすれば、交通費を減らせる」。これを英語で書くとしたら、どこで手が止まりますか？</p>
+<p>「減らす」が出てこないときは、まず <b>reduce</b> を「少なくする」くらいの意味で覚えましょう。次に <b>reduce travel costs</b>（交通費を減らす）と、何を減らすのかもセットにします。</p>
+<p>作文なら <b>Free buses can reduce travel costs.</b> と書けます。長文で <b>reduce traffic</b> が出てきたら、今度は何が減るのでしょう？</p>
+<p>答えは交通量です。同じ動詞でも、後ろに続く語で話の中身が変わります。リスニングでも reduce が聞こえたら「何が減るのかな」と次の語に注意を向けられます。</p>
+<p>最初の50語は、見て大まかな意味が浮かべば十分です。迷ったら「わからない」を押し、復習でもう一度出会いましょう。</p>
+<a href="#now">すし暗で練習する ↓</a>
+</details>
 <main id="vocabMap"></main>
 <footer>進み具合はこのブラウザに自動保存します。<br>クリアした範囲はいつでも解き直せます。</footer>
 <script src="course.js"></script>
@@ -64,22 +82,28 @@ else {
     const overview=document.createElement('div');
     overview.innerHTML='<h2 id="route">合格までの全体マップ</h2><div class="route"></div>';
     const route=overview.lastElementChild;
-    course.stages.forEach((title,i)=>{
-      const lesson=course.missions.findIndex(m=>m[1]===i);
-      const vocab=i===1;
-      const row=document.createElement(vocab||lesson>=0?'a':'div');
-      let note='準備中';
-      if(vocab){
-        row.href=active?'#current':'#ranges';
-        note=active?'現在地 ↓':'1,000語完了';
-        if(active)row.className='here';
-      }else if(lesson>=0){
-        row.href='skills.html#read'+lesson;
-        note=i===0?'入門記事 →':i===7?'先読み →':'語彙演習 →';
+    course.steps.forEach((step,i)=>{
+      const row=document.createElement('div');
+      row.id='step'+i;
+      row.className='step';
+      const title=course.stages[i];
+      row.innerHTML='<b>0'+i+'</b><strong>'+title+'</strong><p>'+step.task+'</p>';
+      if(i===0){
+        row.insertAdjacentHTML('beforeend','<a href="#why">なぜ単語が最初？ ↑</a>');
+        row.querySelector('a').onclick=()=>{document.getElementById('why').open=true};
       }
-      row.innerHTML='<b>'+String(i).padStart(2,'0')+'</b><span>'+title+'</span><em>'+note+'</em>';
+      if(i===1){
+        if(active)row.classList.add('here');
+        row.insertAdjacentHTML('beforeend',active?'<a href="#current">今の50語 ↓</a>':'<a href="#ranges">1,000語完了 ✓</a>');
+      }
+      if(step.url)row.insertAdjacentHTML('beforeend','<a href="'+step.url+'">'+step.link+' →</a>');
+      if(step.question){
+        row.insertAdjacentHTML('beforeend','<details><summary>ミニ練習を開く</summary><p>'+step.question+'</p><p>'+(step.ask||'')+'</p><details><summary>解答例と考え方</summary><p>'+step.sample+'</p><p>'+step.tip+'</p></details></details>');
+      }
+      if(!step.url)row.insertAdjacentHTML('beforeend','<em>本格演習は準備中</em>');
       route.append(row);
     });
+    if(!active)route.children[2].classList.add('here');
     route.insertAdjacentHTML('beforeend','<div class="goal">🏁　英検準1級合格</div>');
     ranges.before(overview);
   }

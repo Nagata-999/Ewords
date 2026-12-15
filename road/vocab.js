@@ -27,7 +27,7 @@ export function map(){
   root.innerHTML=`<article>
     クリア　${cleared*size} / 1,000 語　（${cleared} / 20 区間）
     <progress aria-label="完了したステップ" max="40" value="${n}"></progress>
-    ${n===end?'<strong>🎉 1,000語クリア！</strong><a href="skills.html">準1級語彙に挑戦 →</a>':
+    ${n===end?'<strong>🎉 1,000語クリア！</strong><a href="#step2">次は作文へ →</a>':
     `<strong>${label(n)}　${name(n)}</strong>
     <p>${n%2?'苦手な語から出題します。間違えた語は正解するまで解き直しましょう。':'50語を一通り解きましょう。わからない語は次の復習で優先して出ます。'}</p>
     <a href="${link(n)}">${action(n)} →</a>`}
