@@ -31,19 +31,61 @@ section a{background:#dcf3e9}
 section a.current{background:#11695c;color:white}
 small{float:right;font-size:13px;color:#53686a}
 footer{font-size:14px;margin-top:20px}
+nav{position:sticky;top:0;z-index:2;background:#f8f6ef;display:flex;gap:6px;padding:8px 0}
+nav a{flex:1;background:white;border:1px solid #d1dcd6;border-radius:12px;text-align:center;padding:9px 0;font-size:14px}
+article,h2,li{scroll-margin-top:72px}
+.route{background:white;border:1px solid #dfe5dc;border-radius:16px;overflow:hidden}
+.route>*{display:flex;align-items:center;gap:9px;padding:10px;border-bottom:1px solid #edf0ed;font-size:14px}
+.route b{font-size:12px;color:#526966;min-width:20px}
+.route em{font:inherit;font-size:12px;margin-left:auto;color:#627072}
+.route .here{background:#dcf3e9}
+.route .goal{background:#123e41;color:white;justify-content:center;font-weight:bold}
 </style>
 <header><a href="../#learning-articles">← すし単</a><a href="skills.html">攻略記事・ほかの練習 →</a></header>
 <h1>英検準1級への道</h1>
 <p>まずは、すし暗で基礎の1,000語を固めよう。</p>
+<nav aria-label="マップ内の移動"><a href="#now">次の学習</a><a href="#route">全体マップ</a><a href="#ranges">50語ずつ</a></nav>
 <main id="vocabMap"></main>
 <footer>進み具合はこのブラウザに自動保存します。<br>クリアした範囲はいつでも解き直せます。</footer>
+<script src="course.js"></script>
 <script type="module">
 import {map} from './vocab.js';
 if(/^#read[0-5]$/.test(location.hash))location.replace('skills.html'+location.hash);
 else {
-  map();
-  addEventListener('pageshow',e=>{if(e.persisted)map()});
-  addEventListener('storage',map);
+  function draw(){
+    map();
+    const card=document.querySelector('#vocabMap article');
+    if(!card)return;
+    card.id='now';
+    const ranges=card.nextElementSibling;
+    ranges.id='ranges';
+    const active=document.querySelector('li.active');
+    if(active)active.id='current';
+    const overview=document.createElement('div');
+    overview.innerHTML='<h2 id="route">合格までの全体マップ</h2><div class="route"></div>';
+    const route=overview.lastElementChild;
+    course.stages.forEach((title,i)=>{
+      const lesson=course.missions.findIndex(m=>m[1]===i);
+      const vocab=i===1;
+      const row=document.createElement(vocab||lesson>=0?'a':'div');
+      let note='準備中';
+      if(vocab){
+        row.href=active?'#current':'#ranges';
+        note=active?'現在地 ↓':'1,000語完了';
+        if(active)row.className='here';
+      }else if(lesson>=0){
+        row.href='skills.html#read'+lesson;
+        note=i===0?'入門記事 →':i===7?'先読み →':'語彙演習 →';
+      }
+      row.innerHTML='<b>'+String(i).padStart(2,'0')+'</b><span>'+title+'</span><em>'+note+'</em>';
+      route.append(row);
+    });
+    route.insertAdjacentHTML('beforeend','<div class="goal">🏁　英検準1級合格</div>');
+    ranges.before(overview);
+  }
+  draw();
+  addEventListener('pageshow',e=>{if(e.persisted)draw()});
+  addEventListener('storage',e=>{if(!e.key||e.key.startsWith('sushi.pre1.vocab.'))draw()});
 }
 </script>
 </html>
