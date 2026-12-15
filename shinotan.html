@@ -2913,6 +2913,7 @@ body .app .arena .balloon{position:relative!important;left:auto!important;top:au
     }
 
     function getWords(mode = currentMode) {
+      if (window.Pre1Game) return window.Pre1Game.pool.slice();
       if (mode === MODE_SHINO) return SHINO_WORDS;
       if (mode === MODE_ANTONI) return ANTONI_WORDS;
       return WORDS;
@@ -2931,6 +2932,7 @@ body .app .arena .balloon{position:relative!important;left:auto!important;top:au
     }
 
     function getChoiceCount(mode = currentMode) {
+      if (window.Pre1Game) return 4;
       return getModeConfig(mode).choiceCount || 4;
     }
 
@@ -3274,6 +3276,7 @@ body .app .arena .balloon{position:relative!important;left:auto!important;top:au
     }
 
     function handleTap(button) {
+      if (window.Pre1Game) return window.Pre1Game.answer(button.dataset.type === 'correct');
       if (!GAME.running || GAME.questionLocked) return;
 
       const now = performance.now();
@@ -3781,6 +3784,15 @@ body .app .arena .balloon{position:relative!important;left:auto!important;top:au
 </script>
 <script src="sushigacha/gem-system.js?v=20261010-1"></script>
 <script src="sushigacha/multi-game-lucky-gems.js?v=20260913-2"></script>
+<script>
+if (new URLSearchParams(location.search).get('road') === 'pre1-syn') {
+  import('./road/game.js').then(m => m.mount('syn')).catch(error => {
+    console.error(error);
+    alert('演習の読み込みに失敗しました。ロードマップに戻ります。');
+    location.replace('./road/');
+  });
+}
+</script>
 </body>
 </html>
 
