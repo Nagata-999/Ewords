@@ -49,10 +49,46 @@ summary{cursor:pointer;font-weight:bold;color:#12685c}
 .step a{display:inline-block;padding:6px 12px;border-radius:10px;background:#eff5ef;margin:2px 5px 2px 0}
 .step details{background:#f6f6ef;margin:6px 0}
 .step details details{background:white}
+body{background:#fff9ed;color:#143747;font-family:"Yu Gothic",system-ui,sans-serif}
+header{padding-top:3px}
+h1{font-size:clamp(26px,6vw,34px);letter-spacing:.01em;margin:14px 0 2px}
+nav{background:#fff9ed}
+nav a{border:1px solid #153e4c;border-bottom-width:3px}
+#route{font-size:17px;margin:12px 0 8px}
+.trail{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:16px 0;padding:18px 0 10px;background:radial-gradient(#ffffff7a 1.5px,transparent 1.5px) 0 0/15px 15px,#c2eee5;border:2px solid #163d49;border-radius:24px;box-shadow:0 4px #163d49}
+.trail>svg{position:absolute;inset:0;width:100%;height:100%}
+.trail a{position:relative;display:grid;justify-items:center;gap:5px;font-size:clamp(11px,3.25vw,15px);color:#103749}
+.trail a i{width:49px;height:49px;display:grid;place-items:center;border:2px solid #173e49;border-radius:50%;background:#fffdf4;box-shadow:0 4px #558896;font-style:normal;font-size:24px;transition:transform .2s}
+.trail a:hover i{transform:translateY(-3px)}
+.trail a:nth-child(6){grid-area:2/4}
+.trail a:nth-child(7){grid-area:2/3}
+.trail a:nth-child(8){grid-area:2/2}
+.trail a:nth-child(9){grid-area:2/1}
+.trail a:last-child i{background:#ffd05b}
+.trail a.at i{background:#ff975d;box-shadow:0 4px #a45034,0 0 0 5px #fff7dd}
+.trail .at:before{content:'現在地';position:absolute;top:-15px;background:#143747;color:white;padding:1px 7px;font-size:10px;border-radius:10px;z-index:1}
+.trail a.at svg{width:46px}
+.intro{margin:15px 0 12px;border:1px solid #ebdcbc}
+article{background:#143c49;padding:17px;box-shadow:0 5px #092c38}
+article strong{font-size:25px;margin:0}
+article p{font-size:14px;margin:2px 0 10px}
+article a{background:#ffbd58;box-shadow:0 4px #d97b27;padding:10px}
+article a:active{transform:translateY(3px);box-shadow:0 1px #d97b27}
+.track,.plateTitle{display:flex;justify-content:space-between;font-size:14px}
+.plateTitle{margin:18px 0 6px;color:#ffe09a}
+.plate{display:grid;grid-template-columns:repeat(5,1fr);background:#fff7dd;color:#173e49;text-align:center;border:3px solid #ffd179;padding:5px;border-radius:19px;font-weight:800;font-size:12px}
+.plate .later svg{filter:grayscale(1);opacity:.2}
+.plate .soon{background:#ffdd81;border-radius:13px}
+.plate .soon svg{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px) rotate(-5deg)}}
+@media(prefers-reduced-motion:reduce){.plate .soon svg{animation:none}}
+@media(max-width:360px){.plate{font-size:10px}}
+#goals{scroll-margin-top:65px}
+.route .step:target{box-shadow:inset 5px 0 #f38344;background:#fff1cd}
 </style>
 <header><a href="../#learning-articles">← すし単</a><a href="skills.html">攻略記事・ほかの練習 →</a></header>
 <h1>英検準1級への道</h1>
-<p>単語 → 作文 → 長文 → リスニング</p>
+
 <nav aria-label="マップ内の移動"><a href="#route">全体マップ</a><a href="#now">次の学習</a><a href="#ranges">50語ずつ</a></nav>
 <div id="overview"></div>
 <details class="intro" id="why" style="scroll-margin-top:72px">
@@ -68,7 +104,7 @@ summary{cursor:pointer;font-weight:bold;color:#12685c}
 <footer>進み具合はこのブラウザに自動保存します。<br>クリアした範囲はいつでも解き直せます。</footer>
 <script src="course.js?v=ec27583"></script>
 <script type="module">
-import {map} from './vocab.js?v=ec27583';
+import {map,sushi} from './vocab.js?v=1222sushi';
 if(/^#read[0-5]$/.test(location.hash))location.replace('skills.html'+location.hash);
 else {
   function draw(){
@@ -81,8 +117,17 @@ else {
     const active=document.querySelector('li.active');
     if(active)active.id='current';
     const overview=document.getElementById('overview');
-    overview.innerHTML='<h2 id="route">合格までの全体マップ</h2><div class="route"></div>';
-    const route=overview.lastElementChild;
+    const stops=['はじめに','単語','作文','長文','リスニング','一次試験','面接','合格'];
+    const icons=['📖','🍣','✏️','📚','🎧','📝','🎤','🏆'];
+    const target=active?1:2;
+    overview.innerHTML=`<h2 id="route">合格までの全体マップ</h2><div class="trail">
+      <svg viewBox="0 0 400 190" preserveAspectRatio="none" aria-hidden="true"><path d="M50 42H350Q386 42 386 88T350 134H50" fill="none" stroke="#fffdf2" stroke-width="15"/><path d="M50 42H350Q386 42 386 88T350 134H50" fill="none" stroke="#579888" stroke-width="3" stroke-dasharray="6 6"/></svg>
+      ${stops.map((title,i)=>'<a class="'+(i===target?'at':'')+'" href="#'+(i===1?'now':'step'+i)+'"><i aria-hidden="true">'+(i===1?sushi(0):icons[i])+'</i>'+title+'</a>').join('')}
+    </div>`;
+    const goals=document.createElement('div');
+    goals.innerHTML='<h2 id="goals">ステージごとの練習</h2><div class="route"></div>';
+    const route=goals.lastElementChild;
+    ranges.before(goals);
     course.steps.forEach((step,i)=>{
       const row=document.createElement('div');
       row.id='step'+i;
@@ -90,7 +135,7 @@ else {
       const title=course.stages[i];
       row.innerHTML='<b>0'+i+'</b><strong>'+title+'</strong><p>'+step.task+'</p>';
       if(i===0){
-        row.insertAdjacentHTML('beforeend','<a href="#why">なぜ単語が最初？ ↓</a>');
+        row.insertAdjacentHTML('beforeend','<a href="#why">なぜ単語が最初？ ↑</a>');
         row.querySelector('a').onclick=()=>{document.getElementById('why').open=true};
       }
       if(i===1){
@@ -105,7 +150,7 @@ else {
       route.append(row);
     });
     if(!active)route.children[2].classList.add('here');
-    route.insertAdjacentHTML('beforeend','<div class="goal">🏁　英検準1級合格</div>');
+    route.insertAdjacentHTML('beforeend','<div class="goal" id="step7">🏁　英検準1級合格</div>');
   }
   draw();
   addEventListener('pageshow',e=>{if(e.persisted)draw()});
